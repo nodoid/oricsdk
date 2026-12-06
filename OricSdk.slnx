@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Oric.Cli/Oric.Cli.csproj" />
+    <Project Path="src/Oric.Core/Oric.Core.csproj" />
+    <Project Path="src/Oric.Emulator/Oric.Emulator.csproj" />
+    <Project Path="src/Oric.Sdk/Oric.Sdk.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Oric.Core.Tests/Oric.Core.Tests.csproj" />
+  </Folder>
+</Solution>

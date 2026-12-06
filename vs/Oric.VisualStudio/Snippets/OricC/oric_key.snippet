@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CodeSnippets xmlns="http://schemas.microsoft.com/VisualStudio/2005/CodeSnippet">
+  <CodeSnippet Format="1.0.0">
+    <Header>
+      <Title>Oric key poll</Title>
+      <Shortcut>orickey</Shortcut>
+      <Description>Polls one key of the Oric keyboard matrix and calls a handler.</Description>
+      <Author>Oric SDK</Author>
+      <SnippetTypes>
+        <SnippetType>Expansion</SnippetType>
+      </SnippetTypes>
+    </Header>
+    <Snippet>
+      <Declarations>
+        <Literal>
+          <ID>key</ID>
+          <ToolTip>oric_key_left, oric_key_right, oric_key_up, oric_key_down or oric_key_space</ToolTip>
+          <Default>oric_key_left</Default>
+        </Literal>
+        <Literal>
+          <ID>handler</ID>
+          <ToolTip>Function called when the key is down</ToolTip>
+          <Default>move_left</Default>
+        </Literal>
+      </Declarations>
+      <Code Language="C++"><![CDATA[if ($key$()) {
+    $handler$();
+}]]></Code>
+    </Snippet>
+  </CodeSnippet>
+</CodeSnippets>

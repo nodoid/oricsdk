@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<VSTemplate Version="3.0.0" Type="Item" xmlns="http://schemas.microsoft.com/developer/vstemplate/2005">
+  <TemplateData>
+    <Name>Oric C header</Name>
+    <Description>A C header for the Oric SDK, including &lt;oric.h&gt; and shared constants.</Description>
+    <DefaultName>game.h</DefaultName>
+    <ProjectType>CSharp</ProjectType>
+    <SortOrder>1002</SortOrder>
+    <TemplateID>Oric.C.Header</TemplateID>
+    <TemplateGroupID>CSharp</TemplateGroupID>
+  </TemplateData>
+  <TemplateContent>
+    <ProjectItem ReplaceParameters="false" TargetFileName="game.h">game.h</ProjectItem>
+  </TemplateContent>
+</VSTemplate>

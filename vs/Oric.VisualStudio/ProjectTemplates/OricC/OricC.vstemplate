@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<VSTemplate Version="3.0.0" Type="Project" xmlns="http://schemas.microsoft.com/developer/vstemplate/2005">
+  <TemplateData>
+    <Name>Oric C Application</Name>
+    <Description>An Oric-1 / Oric Atmos program written in C and built with the Oric SDK for .NET. Produces an auto-running TAP file ready for an emulator or real hardware.</Description>
+    <Icon>__TemplateIcon.ico</Icon>
+    <PreviewImage>__TemplatePreview.png</PreviewImage>
+    <ProjectType>CSharp</ProjectType>
+    <LanguageTag>CSharp</LanguageTag>
+    <SortOrder>1001</SortOrder>
+    <CreateNewFolder>true</CreateNewFolder>
+    <DefaultName>OricCApp</DefaultName>
+    <ProvideDefaultName>true</ProvideDefaultName>
+    <LocationField>Enabled</LocationField>
+    <EnableLocationBrowseButton>true</EnableLocationBrowseButton>
+    <TemplateID>Oric.C.Project</TemplateID>
+    <TemplateGroupID>CSharp</TemplateGroupID>
+  </TemplateData>
+  <TemplateContent>
+    <Project File="OricApp.csproj" ReplaceParameters="true">
+      <ProjectItem ReplaceParameters="true" TargetFileName="main.c">main.c</ProjectItem>
+      <ProjectItem ReplaceParameters="true" TargetFileName="README.md">README.md</ProjectItem>
+    </Project>
+  </TemplateContent>
+</VSTemplate>

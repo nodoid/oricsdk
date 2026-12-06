@@ -1,0 +1,109 @@
+# Oric SDK for Visual Studio
+
+The extension is deliberately template-only: no VSPackage assembly is needed, so
+the VSIX builds on any OS and installs into any Visual Studio 2022 edition. The
+actual build work is done by the `Oric.Sdk` MSBuild project SDK, which gives you
+Build / Rebuild / Clean and Error List integration inside Visual Studio.
+
+## Contents
+
+| Asset | Description |
+| --- | --- |
+| Project template | **Oric 6502 Application** (C# project group) |
+| Project template | **Oric C Application** (C# project group) |
+| Item template | **Oric assembly file** (`.s`) |
+| Item template | **Oric C file** (`.c`) |
+| Item template | **Oric C header** (`.h`) |
+| Item template | **Oric include file** (`.inc`) |
+| Code snippets | **Oric C** (`oricmain`, `oricputs`, `orickey`) |
+
+## Build
+
+```bash
+./build.sh                 # or .\build.ps1 on Windows
+```
+
+This produces `artifacts/Oric.VisualStudio.vsix` together with the NuGet packages.
+The VSIX embeds the templates; the packages must be reachable as a NuGet source
+because the generated project declares `Sdk="Oric.Sdk/1.0.0"`.
+
+## Install
+
+1. Pack (`.\build.ps1`), then run `..\install.ps1` from this folder (or
+   `.\install.ps1` from the repository root). It copies the `.nupkg` files to
+   `%USERPROFILE%\.oricsdk\packages`, registers that folder as a NuGet source,
+   installs the templates and snippets into the user's Visual Studio folders,
+   and launches the VSIX installer. Use `-SkipUserTemplates` to skip the copy.
+2. Restart Visual Studio (the VSIX installer asks you to close it first).
+3. **File > New > Project**, search for *Oric*, pick **Oric 6502 Application**
+   or **Oric C Application**.
+
+Build with Ctrl+Shift+B; the tape file is written to `bin\Debug\`.
+
+### Template fallback on redirected profiles
+
+Visual Studio reads user templates from the *Documents* known folder, which is
+not always `%USERPROFILE%\Documents`. On a Parallels VM, for example, it can be
+`C:\Mac\Home\Documents`. `install.ps1` handles this through
+`install-user-templates.ps1`, which resolves `GetFolderPath('MyDocuments')` and
+copies the templates and snippets there. Run it directly after installing only
+the VSIX:
+
+```powershell
+.\vs\install-user-templates.ps1
+```
+
+Some Visual Studio installations do not surface project-template assets from a
+template-only VSIX at all (a minimal single-template VSIX reproduced this). The
+user-template copy above is the reliable path there. The VSIX still provides
+the item templates and snippet registration on installations that load
+extension assets normally.
+
+To copy manually, take the zips from the installed extension (or from the
+VSIX) into the real template folders:
+
+```powershell
+$docs = [Environment]::GetFolderPath('MyDocuments')
+$vs = Join-Path $docs 'Visual Studio 2022\Templates'
+Copy-Item .\ProjectTemplates\*.zip (Join-Path $vs 'ProjectTemplates')
+Copy-Item .\ItemTemplates\*.zip (Join-Path $vs 'ItemTemplates')
+```
+
+The same applies to snippets: the VSIX registers them under C/C++, so the
+**C/C++** language is only listed by Code Snippets Manager when the C++ workload
+is installed. Without it, copy the `.snippet` files to
+`%USERPROFILE%\Documents\Visual Studio 2022\Code Snippets\Visual C++\My Code Snippets`
+(using the redirected Documents path).
+
+### Install smoke test
+
+`test-vsix-install.ps1` uninstalls any per-user copy, installs the VSIX without
+elevation and checks that the project templates, item templates and snippet
+pkgdef landed in `%LOCALAPPDATA%\Microsoft\VisualStudio\17.0_*\Extensions`:
+
+```powershell
+.\vs\test-vsix-install.ps1 -VsixPath .\artifacts\Oric.VisualStudio.vsix
+```
+
+## Notes and limits
+
+- The extension registers no custom language service. Assembly and C files open
+  in the text editor with the default plain-text colouring; compiler and
+  assembler diagnostics come from the build and appear in the Error List as
+  `file(line,col): error ORICxxx`.
+- The C project compiles with `oric cc`. Every `.c` file in the project is
+  merged into one program, and `.s` files in the same project are linked with
+  it. Both languages share one ABI (`__arg0`..`__arg15`, result in A/X); see
+  the main README.
+- The snippets are installed by the VSIX's `OricC.pkgdef`, which registers the
+  `Oric C` folder under the C/C++ CodeExpansions path. After installing, open
+  **Edit > IntelliSense > Insert Snippet** (Ctrl+K, X) in a C file, or find
+  them in the Code Snippets Manager. The C/C++ language only appears in that
+  manager when the C++ workload is installed, so snippet visibility was not
+  verified on a VS install without that workload.
+- `Sdk="Oric.Sdk/1.0.0"` relies on the NuGet feed being configured. If Visual
+  Studio reports the project as unsupported, confirm the feed with
+  `dotnet nuget list source` and reload the solution.
+- F5 debugging is not implemented (the output is a tape image, not a .NET
+  process). Use the `Execute` target to launch an emulator:
+  `dotnet build -t:Execute`.

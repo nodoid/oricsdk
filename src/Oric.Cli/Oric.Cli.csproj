@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>oric</AssemblyName>
+    <RootNamespace>Oric.Cli</RootNamespace>
+    <Description>Command line Oric build tool: assemble, link and package TAP files.</Description>
+    <PackageId>Oric.Cli</PackageId>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>oric</ToolCommandName>
+    <PackageTags>oric;6502;retro;osdk;assembler</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Oric.Core\Oric.Core.csproj" />
+    <ProjectReference Include="..\Oric.Emulator\Oric.Emulator.csproj" />
+  </ItemGroup>
+
+</Project>

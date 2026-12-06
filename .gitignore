@@ -1,0 +1,15 @@
+# Build output and intermediate binaries
+bin/
+obj/
+.bin/
+.obj/
+*.bin
+*.obj
+artifacts/
+templates/
+.DS_Store
+.vs/
+*.user
+*.suo
+*.tap
+*.map

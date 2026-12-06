@@ -1,0 +1,115 @@
+<Project>
+
+  <PropertyGroup>
+    <!-- Evaluated at the bottom of the project, so AssemblyName set in the project body wins. -->
+    <AssemblyName Condition="'$(AssemblyName)' == ''">$(MSBuildProjectName)</AssemblyName>
+    <OricLinkAddress Condition="'$(OricLinkAddress)' == ''">$0600</OricLinkAddress>
+    <OricEntrySymbol Condition="'$(OricEntrySymbol)' == ''">main</OricEntrySymbol>
+    <OricLinkRuntime Condition="'$(OricLinkRuntime)' == ''">true</OricLinkRuntime>
+    <OricAutoRun Condition="'$(OricAutoRun)' == ''">true</OricAutoRun>
+    <OricTapeName Condition="'$(OricTapeName)' == ''">$(AssemblyName)</OricTapeName>
+
+    <TargetPath Condition="'$(TargetPath)' == ''">$(OutDir)$(AssemblyName).tap</TargetPath>
+    <OricMapFile Condition="'$(OricMapFile)' == ''">$(OutDir)$(AssemblyName).map</OricMapFile>
+    <OricDiskPath Condition="'$(OricDiskPath)' == ''">$(OutDir)$(AssemblyName).dsk</OricDiskPath>
+    <OricDiskLabel Condition="'$(OricDiskLabel)' == ''">$(OricTapeName)</OricDiskLabel>
+    <OricDiskInit Condition="'$(OricDiskInit)' == ''">CLS:$(OricTapeName)</OricDiskInit>
+    <OricResponseFile Condition="'$(OricResponseFile)' == ''">$(IntermediateOutputPath)oric.rsp</OricResponseFile>
+
+    <!-- The SDK package ships the tool in ../tools; a dotnet global tool install
+         falls back to 'oric' on PATH. -->
+    <OricToolDll Condition="'$(OricToolDll)' == '' and Exists('$(MSBuildThisFileDirectory)..\tools\oric.dll')">$(MSBuildThisFileDirectory)..\tools\oric.dll</OricToolDll>
+    <OricToolCommand Condition="'$(OricToolCommand)' == '' and '$(OricToolDll)' != '' and '$(DOTNET_HOST_PATH)' != ''">"$(DOTNET_HOST_PATH)" "$(OricToolDll)"</OricToolCommand>
+    <OricToolCommand Condition="'$(OricToolCommand)' == '' and '$(OricToolDll)' != ''">dotnet "$(OricToolDll)"</OricToolCommand>
+    <OricToolCommand Condition="'$(OricToolCommand)' == ''">oric</OricToolCommand>
+
+    <OricEmulatorArguments Condition="'$(OricEmulator)' != ''">--emulator "$(OricEmulator)"</OricEmulatorArguments>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'@(OricSource)' == ''">
+    <OricSource Include="$(MSBuildProjectDirectory)\**\*.s;$(MSBuildProjectDirectory)\**\*.asm"
+                Exclude="$(MSBuildProjectDirectory)\bin\**;$(MSBuildProjectDirectory)\obj\**" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'@(OricCSource)' == ''">
+    <OricCSource Include="$(MSBuildProjectDirectory)\**\*.c"
+                 Exclude="$(MSBuildProjectDirectory)\bin\**;$(MSBuildProjectDirectory)\obj\**" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(OricDefines)' != ''">
+    <OricDefine Include="$(OricDefines)" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(OricIncludePaths)' != ''">
+    <OricInclude Include="$(OricIncludePaths)" />
+  </ItemGroup>
+
+  <Target Name="OricCompile">
+    <Error Condition="'@(OricSource)' == '' and '@(OricCSource)' == ''"
+           Text="No Oric sources were found in '$(MSBuildProjectDirectory)'. Add a .s, .asm or .c file, or an &lt;OricSource&gt; / &lt;OricCSource&gt; item." />
+
+    <PropertyGroup>
+      <OricCompileLanguage Condition="'@(OricCSource)' != ''">c</OricCompileLanguage>
+      <OricCompileLanguage Condition="'@(OricCSource)' == ''">asm</OricCompileLanguage>
+    </PropertyGroup>
+
+    <!-- 'oric cc' accepts a mix of .c and .s files; the assembler links everything. -->
+
+    <MakeDir Directories="$(OutDir);$(IntermediateOutputPath)" />
+
+    <!-- A response file keeps values such as $0600 away from shell expansion and
+         carries paths with spaces without quoting games. -->
+    <WriteLinesToFile File="$(OricResponseFile)" Overwrite="true" Lines="build" Condition="'$(OricCompileLanguage)' == 'asm'" />
+    <WriteLinesToFile File="$(OricResponseFile)" Overwrite="true" Lines="cc" Condition="'$(OricCompileLanguage)' == 'c'" />
+    <WriteLinesToFile File="$(OricResponseFile)" Overwrite="false" Lines="@(OricSource->'%(FullPath)')" Condition="'$(OricCompileLanguage)' == 'asm'" />
+    <WriteLinesToFile File="$(OricResponseFile)" Overwrite="false" Lines="@(OricCSource->'%(FullPath)')" Condition="'$(OricCompileLanguage)' == 'c'" />
+    <WriteLinesToFile File="$(OricResponseFile)" Overwrite="false" Lines="@(OricSource->'%(FullPath)')" Condition="'$(OricCompileLanguage)' == 'c'" />
+    <WriteLinesToFile File="$(OricResponseFile)" Overwrite="false"
+                      Lines="-o;$(TargetPath);--name;$(OricTapeName);--addr;$(OricLinkAddress);--entry;$(OricEntrySymbol)" />
+    <WriteLinesToFile File="$(OricResponseFile)" Overwrite="false" Condition="'$(OricCompileLanguage)' == 'asm'" Lines="--map-file;$(OricMapFile)" />
+    <WriteLinesToFile File="$(OricResponseFile)" Overwrite="false" Condition="'$(OricCompileLanguage)' == 'c'" Lines="--emit-asm;$(IntermediateOutputPath)$(AssemblyName).s" />
+    <WriteLinesToFile File="$(OricResponseFile)" Overwrite="false" Condition="'$(OricLinkRuntime)' != 'true'" Lines="--no-runtime" />
+    <WriteLinesToFile File="$(OricResponseFile)" Overwrite="false" Condition="'$(OricAutoRun)' != 'true'" Lines="--no-autorun" />
+    <WriteLinesToFile File="$(OricResponseFile)" Overwrite="false" Lines="@(OricInclude->'-I%(FullPath)')" />
+    <WriteLinesToFile File="$(OricResponseFile)" Overwrite="false" Lines="@(OricDefine->'-D%(Identity)')" />
+    <WriteLinesToFile File="$(OricResponseFile)" Overwrite="false" Condition="'$(OricExtraArguments)' != ''" Lines="$(OricExtraArguments)" />
+
+    <Exec Command="$(OricToolCommand) @&quot;$(OricResponseFile)&quot;"
+          WorkingDirectory="$(MSBuildProjectDirectory)"
+          CustomErrorRegularExpression="^.*\(\d+,\d+\): error .*$"
+          CustomWarningRegularExpression="^.*\(\d+,\d+\): warning .*$" />
+  </Target>
+
+  <Target Name="Build" DependsOnTargets="OricCompile" />
+
+  <Target Name="Rebuild" DependsOnTargets="Clean;OricCompile" />
+
+  <!-- Packages the program on a Sedoric disk. The disk is a slave disk: boot it
+       with a Sedoric Master in drive A, which then runs OricDiskInit. -->
+  <Target Name="OricDsk" DependsOnTargets="OricCompile">
+    <Exec Command="$(OricToolCommand) dsk &quot;$(TargetPath)&quot; -o &quot;$(OricDiskPath)&quot; --label &quot;$(OricDiskLabel)&quot; --init &quot;$(OricDiskInit)&quot; $(OricDiskArguments)"
+          WorkingDirectory="$(MSBuildProjectDirectory)"
+          CustomErrorRegularExpression="^.*\(\d+,\d+\): error .*$"
+          CustomWarningRegularExpression="^.*\(\d+,\d+\): warning .*$" />
+  </Target>
+
+  <Target Name="Clean">
+    <Delete Files="$(TargetPath);$(OricMapFile);$(OricDiskPath)" />
+    <RemoveDir Directories="$(BaseOutputPath);$(BaseIntermediateOutputPath)" />
+  </Target>
+
+  <!-- Runs the built tape in Oricutron (or whatever ORIC_EMULATOR / OricEmulator points at). -->
+  <Target Name="Execute" DependsOnTargets="OricCompile">
+    <Exec Command="$(OricToolCommand) run &quot;$(TargetPath)&quot; $(OricEmulatorArguments)"
+          WorkingDirectory="$(MSBuildProjectDirectory)" />
+  </Target>
+
+  <Target Name="GetTargetPath" Returns="$(TargetPath)">
+    <Message Importance="low" Text="$(TargetPath)" />
+  </Target>
+
+  <Target Name="GetCopyToOutputDirectoryItems" />
+  <Target Name="GetTargetPathWithTargetPlatformMoniker" />
+  <Target Name="GetNativeManifest" />
+
+</Project>

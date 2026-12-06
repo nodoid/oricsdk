@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CodeSnippets xmlns="http://schemas.microsoft.com/VisualStudio/2005/CodeSnippet">
+  <CodeSnippet Format="1.0.0">
+    <Header>
+      <Title>Oric C main</Title>
+      <Shortcut>oricmain</Shortcut>
+      <Description>An Oric C program skeleton using &lt;oric.h&gt;.</Description>
+      <Author>Oric SDK</Author>
+      <SnippetTypes>
+        <SnippetType>Expansion</SnippetType>
+      </SnippetTypes>
+    </Header>
+    <Snippet>
+      <Declarations>
+        <Literal>
+          <ID>text</ID>
+          <ToolTip>Text printed at the top of the screen</ToolTip>
+          <Default>HELLO FROM C</Default>
+        </Literal>
+      </Declarations>
+      <Code Language="C++"><![CDATA[#include <oric.h>
+
+int main(void)
+{
+    oric_cls();
+    oric_puts(0, 0, "$text$");
+
+    for (;;) { }
+}]]></Code>
+    </Snippet>
+  </CodeSnippet>
+</CodeSnippets>

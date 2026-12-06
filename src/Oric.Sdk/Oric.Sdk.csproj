@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <PackageId>Oric.Sdk</PackageId>
+    <Description>MSBuild project SDK and toolchain for building Oric-1 / Oric Atmos programs on .NET.</Description>
+    <PackageTags>oric;6502;retro;osdk;msbuild-sdk</PackageTags>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+    <OricToolDir Condition="'$(OricToolDir)' == ''">$(MSBuildThisFileDirectory)..\..\artifacts\tool\</OricToolDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="Sdk.props" Pack="true" PackagePath="Sdk" />
+    <None Include="Sdk.targets" Pack="true" PackagePath="Sdk" />
+    <None Include="$(OricToolDir)**\*" Pack="true" PackagePath="tools\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <Target Name="CheckOricTool" BeforeTargets="Pack">
+    <Warning Condition="!Exists('$(OricToolDir)oric.dll')"
+             Text="The oric tool has not been published to '$(OricToolDir)'. Run ./build.sh (or dotnet publish src/Oric.Cli -o artifacts/tool) before packing, otherwise the SDK package will not carry its toolchain." />
+  </Target>
+
+</Project>

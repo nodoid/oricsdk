@@ -1,0 +1,11 @@
+<Project Sdk="Oric.Sdk/1.0.0">
+
+  <PropertyGroup>
+    <AssemblyName>GAME</AssemblyName>
+    <OricLinkAddress>$0600</OricLinkAddress>
+    <OricEntrySymbol>main</OricEntrySymbol>
+    <OricDiskLabel>ORIC SD .NET DEMO</OricDiskLabel>
+    <OricDiskInit>CLS:GAME</OricDiskInit>
+  </PropertyGroup>
+
+</Project>

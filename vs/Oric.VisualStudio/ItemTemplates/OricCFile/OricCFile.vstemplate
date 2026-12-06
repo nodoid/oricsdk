@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<VSTemplate Version="3.0.0" Type="Item" xmlns="http://schemas.microsoft.com/developer/vstemplate/2005">
+  <TemplateData>
+    <Name>Oric C file</Name>
+    <Description>A C source file for the Oric SDK, including &lt;oric.h&gt; and a screen helper example.</Description>
+    <DefaultName>module.c</DefaultName>
+    <ProjectType>CSharp</ProjectType>
+    <SortOrder>1001</SortOrder>
+    <TemplateID>Oric.C.File</TemplateID>
+    <TemplateGroupID>CSharp</TemplateGroupID>
+  </TemplateData>
+  <TemplateContent>
+    <ProjectItem ReplaceParameters="false" TargetFileName="module.c">module.c</ProjectItem>
+  </TemplateContent>
+</VSTemplate>

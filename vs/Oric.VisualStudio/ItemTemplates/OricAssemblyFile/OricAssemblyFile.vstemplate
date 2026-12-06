@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<VSTemplate Version="3.0.0" Type="Item" xmlns="http://schemas.microsoft.com/developer/vstemplate/2005">
+  <TemplateData>
+    <Name>Oric assembly file</Name>
+    <Description>A 6502 assembly source file with an Oric text-screen example.</Description>
+    <DefaultName>module.s</DefaultName>
+    <ProjectType>CSharp</ProjectType>
+    <SortOrder>1000</SortOrder>
+    <TemplateID>Oric.Assembly.File</TemplateID>
+    <TemplateGroupID>CSharp</TemplateGroupID>
+  </TemplateData>
+  <TemplateContent>
+    <ProjectItem ReplaceParameters="false" TargetFileName="module.s">module.s</ProjectItem>
+  </TemplateContent>
+</VSTemplate>

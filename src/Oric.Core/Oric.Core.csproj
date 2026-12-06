@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Oric</RootNamespace>
+    <AssemblyName>Oric.Core</AssemblyName>
+    <Description>6502 assembler, linker and Oric tape (TAP) toolchain for .NET.</Description>
+    <PackageId>Oric.Core</PackageId>
+  </PropertyGroup>
+
+</Project>
