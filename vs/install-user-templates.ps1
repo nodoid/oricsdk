@@ -7,7 +7,8 @@
 # even when %USERPROFILE%\Documents is not the real Documents folder.
 param(
     [string]$VsixPath = (Join-Path $PSScriptRoot '..\artifacts\Oric.VisualStudio.vsix'),
-    [string]$Documents = [Environment]::GetFolderPath('MyDocuments')
+    [string]$Documents = [Environment]::GetFolderPath('MyDocuments'),
+    [string]$VsVersion = '2022'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -15,7 +16,7 @@ $ProgressPreference = 'SilentlyContinue'
 
 $vsix = (Resolve-Path $VsixPath).Path
 $documents = $Documents
-$vsRoot = Join-Path $documents 'Visual Studio 2022'
+$vsRoot = Join-Path $documents "Visual Studio $VsVersion"
 $projectTemplates = Join-Path $vsRoot 'Templates\ProjectTemplates'
 $itemTemplates = Join-Path $vsRoot 'Templates\ItemTemplates'
 $snippets = Join-Path $vsRoot 'Code Snippets\Visual C++\My Code Snippets'

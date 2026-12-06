@@ -162,6 +162,40 @@ public class VsixPackageTests
         }
     }
 
+    [Fact]
+    public void Vs2026VsixTargetsVisualStudio2026()
+    {
+        var vsixPath = Path.Combine(RepositoryRoot(), "artifacts", "Oric.VisualStudio-2026.vsix");
+        if (!File.Exists(vsixPath))
+        {
+            // A plain 'dotnet test' without build.sh has no packaged VSIX to inspect.
+            return;
+        }
+
+        using var vsix = ZipFile.OpenRead(vsixPath);
+        var manifestEntry = vsix.GetEntry("extension.vsixmanifest");
+        Assert.NotNull(manifestEntry);
+
+        using var stream = manifestEntry.Open();
+        var manifest = XDocument.Load(stream);
+        var ns = manifest.Root!.Name.Namespace;
+
+        var targets = manifest.Descendants(ns + "InstallationTarget").ToList();
+        Assert.Equal(2, targets.Count);
+        Assert.All(targets, target => Assert.Equal("[18.0,19.0)", (string?)target.Attribute("Version")));
+
+        var architectures = targets
+            .Select(target => target.Element(ns + "ProductArchitecture")?.Value)
+            .OrderBy(value => value, StringComparer.Ordinal)
+            .ToList();
+        Assert.Equal(new[] { "amd64", "arm64" }, architectures);
+
+        var assets = manifest.Descendants(ns + "Asset")
+            .Select(asset => (string)asset.Attribute("Path")!)
+            .OrderBy(path => path, StringComparer.Ordinal);
+        Assert.Equal(ExpectedAssets.OrderBy(path => path, StringComparer.Ordinal), assets);
+    }
+
     private static string VsixDirectory() =>
         Path.Combine(RepositoryRoot(), "vs", "Oric.VisualStudio");
 

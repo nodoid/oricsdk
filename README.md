@@ -76,7 +76,7 @@ This builds everything, runs the tests, publishes the tool, packs `Oric.Core`,
 the sample against the packed SDK.
 
 ```bash
-dotnet test tests/Oric.Core.Tests        # 228 tests
+dotnet test tests/Oric.Core.Tests        # 229 tests
 ```
 
 ## Using the CLI
@@ -142,9 +142,11 @@ so they appear in the Visual Studio Error List.
 
 ## Visual Studio
 
-`vs/Oric.VisualStudio` builds `artifacts/Oric.VisualStudio.vsix`, providing
-**Oric 6502 Application** and **Oric C Application** project templates plus
-assembly, C, C header and include item templates, and Oric C snippets. See
+`vs/Oric.VisualStudio` builds `artifacts/Oric.VisualStudio.vsix` for Visual Studio
+2022, providing **Oric 6502 Application** and **Oric C Application** project
+templates plus assembly, C, C header and include item templates, and Oric C
+snippets. A Visual Studio 2026 package is produced as
+`artifacts/Oric.VisualStudio-2026.vsix` and stored in `release/`. See
 [vs/README.md](vs/README.md) for install steps and limitations.
 
 The extension is template-only (no VSPackage), so it builds on any OS; the build

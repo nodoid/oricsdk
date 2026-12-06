@@ -1,9 +1,10 @@
 # Oric SDK for Visual Studio
 
 The extension is deliberately template-only: no VSPackage assembly is needed, so
-the VSIX builds on any OS and installs into any Visual Studio 2022 edition. The
-actual build work is done by the `Oric.Sdk` MSBuild project SDK, which gives you
-Build / Rebuild / Clean and Error List integration inside Visual Studio.
+the VSIX builds on any OS and installs into any Visual Studio 2022 edition. A
+separate package targets Visual Studio 2026. The actual build work is done by the
+`Oric.Sdk` MSBuild project SDK, which gives you Build / Rebuild / Clean and Error
+List integration inside Visual Studio.
 
 ## Contents
 
@@ -23,9 +24,26 @@ Build / Rebuild / Clean and Error List integration inside Visual Studio.
 ./build.sh                 # or .\build.ps1 on Windows
 ```
 
-This produces `artifacts/Oric.VisualStudio.vsix` together with the NuGet packages.
-The VSIX embeds the templates; the packages must be reachable as a NuGet source
-because the generated project declares `Sdk="Oric.Sdk/1.0.0"`.
+This produces `artifacts/Oric.VisualStudio.vsix` (Visual Studio 2022) and
+`artifacts/Oric.VisualStudio-2026.vsix` (Visual Studio 2026) together with the
+NuGet packages. The VSIX embeds the templates; the packages must be reachable as
+a NuGet source because the generated project declares `Sdk="Oric.Sdk/1.0.0"`.
+
+## Visual Studio 2026
+
+Use `Oric.VisualStudio-2026.vsix`. Its manifest targets
+`Microsoft.VisualStudio.Community` **18.0 to 18.x** for both `amd64` and `arm64`;
+the default package targets 17.0 to 17.x. The payload is otherwise identical, so
+the templates and snippets behave the same way.
+
+The 2026 package is built and structurally validated by `vs/build-vsix.sh`, but
+it has not been launched in a Visual Studio 2026 installation in this
+environment. If project templates do not appear there, use the same user-template
+fallback with the 2026 version:
+
+```powershell
+.\install-user-templates.ps1 -VsixPath ..\release\Oric.VisualStudio-2026.vsix -VsVersion 2026
+```
 
 ## Install
 
