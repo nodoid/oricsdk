@@ -41,8 +41,26 @@ the VSIX installs, and **Visual C++ → Oric C** appears in Code Snippets Manage
 The two project templates did not appear in **Create a new project**, even after
 copying them to `Documents\Visual Studio 2026` and running
 `devenv.exe /installvstemplates`; template discovery on 2026 is therefore still
-unverified. If project templates do not appear there, use the same user-template
-fallback with the 2026 version:
+unverified.
+
+An end-to-end check with `samples/invaders` on the same installation:
+
+- `VSIXInstaller.exe /admin /quiet` installed `Oric.VisualStudio-2026.vsix`
+  with exit code 0.
+- The sample built with both `dotnet build` and Visual Studio's own
+  `MSBuild.exe`, writing `INVADERS.tap` (924 bytes, autorun on).
+- The tape loaded and ran in Oricutron 1.2 for Windows (`CLOAD`, `RUN`),
+  showing the game screen with `SCORE 00 ALIENS 40`.
+- Opening `OricApp.csproj` directly fails with *"The project file cannot be
+  opened by the project system, because it is missing some critical imports or
+  the referenced SDK cannot be found."* MSBuild resolves `Oric.Sdk` and builds
+  the project, so this is the Visual Studio project system rejecting a bare
+  custom-SDK project, not a missing package. Opening `main.s` as a file works;
+  build the project from the command line or with MSBuild until the project
+  type is supported. This applies to projects created from both templates.
+
+If the project templates do not appear, use the same user-template fallback
+with the 2026 version:
 
 ```powershell
 .\install-user-templates.ps1 -VsixPath ..\release\Oric.VisualStudio-2026.vsix -VsVersion 2026
