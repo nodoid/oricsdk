@@ -36,9 +36,12 @@ Use `Oric.VisualStudio-2026.vsix`. Its manifest targets
 the default package targets 17.0 to 17.x. The payload is otherwise identical, so
 the templates and snippets behave the same way.
 
-The 2026 package is built and structurally validated by `vs/build-vsix.sh`, but
-it has not been launched in a Visual Studio 2026 installation in this
-environment. If project templates do not appear there, use the same user-template
+The 2026 package was tested on Visual Studio Community 2026 **18.12.1** (amd64):
+the VSIX installs, and **Visual C++ → Oric C** appears in Code Snippets Manager.
+The two project templates did not appear in **Create a new project**, even after
+copying them to `Documents\Visual Studio 2026` and running
+`devenv.exe /installvstemplates`; template discovery on 2026 is therefore still
+unverified. If project templates do not appear there, use the same user-template
 fallback with the 2026 version:
 
 ```powershell
