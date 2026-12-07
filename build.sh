@@ -29,6 +29,7 @@ mkdir -p "$packages"
 "$dotnet" pack src/Oric.Core -c "$configuration" -o "$packages" --nologo
 "$dotnet" pack src/Oric.Sdk -c "$configuration" -o "$packages" -p:OricToolDir="$tool/" --nologo
 "$dotnet" pack src/Oric.Cli -c "$configuration" -o "$packages" --nologo
+"$dotnet" pack src/Oric.Templates -c "$configuration" -o "$packages" --nologo
 
 echo "==> Building the samples against the packed SDK"
 

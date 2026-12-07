@@ -1,0 +1,35 @@
+<idea-plugin>
+  <id>com.oricsdk.oric-sdk</id>
+  <name>Oric SDK for .NET</name>
+  <version>1.0.0</version>
+  <vendor url="https://github.com/nodoid/oricsdk">Paul F. Johnson</vendor>
+
+  <description><![CDATA[
+    Oric-1 and Oric Atmos development in JetBrains Rider.
+
+    <ul>
+      <li>Syntax highlighting for 6502 assembly (<code>.s</code>, <code>.inc</code>)
+          through a bundled TextMate grammar: mnemonics, directives,
+          <code>#define</code>/<code>#include</code>, labels, hex and binary
+          numbers.</li>
+      <li>Live templates <code>oricmain</code>, <code>oricputs</code> and
+          <code>orickey</code> for Oric C.</li>
+    </ul>
+
+    Projects are ordinary <code>Oric.Sdk</code> MSBuild projects, so Rider's own
+    build, run and Error List work with them. Create them with
+    <code>dotnet new oric-app</code> or <code>dotnet new oric-c</code> (the
+    Oric.Templates package), then build with Rider and run the tape with
+    <code>dotnet build -t:Execute</code>.
+  ]]></description>
+
+  <idea-version since-build="241" />
+
+  <depends>com.intellij.modules.platform</depends>
+  <depends>org.jetbrains.plugins.textmate</depends>
+
+  <extensions defaultExtensionNs="com.intellij">
+    <textmate.bundleProvider implementation="com.oricsdk.rider.OricTextMateBundleProvider" />
+    <defaultLiveTemplatesProvider implementation="com.oricsdk.rider.OricLiveTemplatesProvider" />
+  </extensions>
+</idea-plugin>

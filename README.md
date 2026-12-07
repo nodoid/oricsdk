@@ -72,8 +72,10 @@ samples/invaders-c/     the same game in C, with its hot loops in fast.s
 ```
 
 This builds everything, runs the tests, publishes the tool, packs `Oric.Core`,
-`Oric.Cli` and `Oric.Sdk` into `artifacts/packages`, builds the VSIX and builds
-the sample against the packed SDK.
+`Oric.Cli`, `Oric.Sdk` and `Oric.Templates` into `artifacts/packages`, builds the
+VSIX and builds the sample against the packed SDK. The VS Code extension and the
+Rider plugin are built separately (see below): they need Node and a Rider
+installation, which the SDK build does not.
 
 ```bash
 dotnet test tests/Oric.Core.Tests        # 229 tests
@@ -157,6 +159,53 @@ The extension is template-only (no VSPackage), so it builds on any OS; the build
 itself runs through the MSBuild SDK. Publishing to the Visual Studio Marketplace
 is a Windows step (`vs/publish-vsix.ps1`, listing metadata in
 `vs/vs-publish.json`); the details are in [vs/README.md](vs/README.md).
+
+## Rider and Visual Studio Code
+
+Both IDEs work with the same `Oric.Sdk` projects, so the integration is thin:
+project templates come from a `dotnet new` pack, and each IDE gets editor support
+for the assembly language.
+
+**Templates (all IDEs).** `Oric.Templates` is packed with the other packages:
+
+```bash
+dotnet new install artifacts/packages/Oric.Templates.1.0.0.nupkg
+dotnet new oric-app -n MyGame      # 6502 assembly
+dotnet new oric-c   -n MyGameC     # C
+```
+
+Installed templates appear in Rider's **New Solution** dialog and in the C# Dev
+Kit project list in VS Code. `install.sh` installs them automatically.
+
+**VS Code.** `vscode/` builds `artifacts/Oric.VsCode.vsix`:
+
+```bash
+./vscode/package-vsix.sh
+code --install-extension artifacts/Oric.VsCode.vsix
+```
+
+It adds a 6502 assembly language for `.s` and `.inc` (mnemonics, directives,
+`#define`/`#include`, labels, hex/binary numbers), assembly and C snippets, and
+the commands **Oric: Build tape**, **Oric: Build and run in emulator** and
+**Oric: New project**. `oric.emulator` sets the emulator path. See
+[vscode/README.md](vscode/README.md).
+
+**Rider.** `rider/` builds `artifacts/Oric.Rider.zip`, a plugin with a bundled
+TextMate grammar for the same files and the `oricmain`, `oricputs` and `orickey`
+live templates. It is compiled with `javac` against a Rider installation rather
+than Gradle:
+
+```bash
+RIDER_HOME=/path/to/rider ./rider/build-plugin.sh     # Windows: .\rider\build-plugin.ps1
+```
+
+Install it from **Settings → Plugins → ⚙ → Install Plugin from Disk**, or copy
+the archive's `OricSDK` folder into the IDE's `plugins` directory. The build was
+verified with JetBrains' Plugin Verifier against Rider 2026.3 (compatible). See
+[rider/README.md](rider/README.md).
+
+Neither IDE integration includes a 6502 debugger: build in the IDE and run the
+tape with `dotnet build -t:Execute` (or the VS Code run command).
 
 ## Disk images
 

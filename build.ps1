@@ -28,6 +28,7 @@ New-Item -ItemType Directory -Force -Path $packages | Out-Null
 dotnet pack src\Oric.Core -c $Configuration -o $packages --nologo
 dotnet pack src\Oric.Sdk -c $Configuration -o $packages "-p:OricToolDir=$tool\" --nologo
 dotnet pack src\Oric.Cli -c $Configuration -o $packages --nologo
+dotnet pack src\Oric.Templates -c $Configuration -o $packages --nologo
 
 Write-Host "==> Building the Visual Studio extension"
 $vsix = Join-Path $PSScriptRoot 'artifacts\Oric.VisualStudio.vsix'

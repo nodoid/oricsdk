@@ -1,0 +1,73 @@
+{
+  "Oric 6502 program": {
+    "prefix": "oricmain",
+    "body": [
+      "; ${1:Program description}",
+      "; Build:  dotnet build",
+      "; Run:    dotnet build -t:Execute      (needs Oricutron, or set ORIC_EMULATOR)",
+      "",
+      "#define SCREEN   $BB80",
+      "#define ROW_1    $BBA8",
+      "",
+      "main",
+      "        lda #$${2:07}                ; white ink, black paper",
+      "        ldx #0",
+      ".attributes",
+      "        sta SCREEN,x",
+      "        inx",
+      "        cpx #40",
+      "        bne .attributes",
+      "",
+      "        ldx #0",
+      ".copy",
+      "        lda message,x",
+      "        beq done",
+      "        sta ROW_1,x",
+      "        inx",
+      "        bne .copy",
+      "",
+      "done",
+      "        rts                     ; back to the ROM / BASIC",
+      "",
+      "message",
+      "        .text \"${3:ORIC SDK .NET}\"",
+      "        .byte 0"
+    ],
+    "description": "A complete Oric text-mode program that prints a message and returns."
+  },
+  "Screen attributes loop": {
+    "prefix": "oricattr",
+    "body": [
+      "        lda #$${1:07}                ; white ink, black paper",
+      "        ldx #0",
+      "${2:.loop}",
+      "        sta SCREEN,x",
+      "        inx",
+      "        cpx #40",
+      "        bne ${2:.loop}"
+    ],
+    "description": "Fills row 0 of the text screen with per-column attributes."
+  },
+  "Write a string to the screen": {
+    "prefix": "oricputs",
+    "body": [
+      "        ldx #0",
+      "${1:.copy}",
+      "        lda ${2:message},x",
+      "        beq ${3:done}",
+      "        sta ${4:ROW_1},x",
+      "        inx",
+      "        bne ${1:.copy}",
+      "${3:done}"
+    ],
+    "description": "Copies a zero-terminated string into a text row."
+  },
+  "Byte table": {
+    "prefix": "orictable",
+    "body": [
+      "${1:table}",
+      "        .byte ${2:0}"
+    ],
+    "description": "A zero-terminated byte table."
+  }
+}

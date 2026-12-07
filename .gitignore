@@ -6,9 +6,12 @@ obj/
 *.bin
 *.obj
 artifacts/
-templates/
 .DS_Store
 .vs/
+.vm/
+node_modules/
+vscode/LICENSE.txt
+rider/build/
 *.user
 *.suo
 *.tap

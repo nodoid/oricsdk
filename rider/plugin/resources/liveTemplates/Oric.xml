@@ -1,0 +1,25 @@
+<templateSet group="Oric C">
+  <template name="oricmain" value="#include &lt;oric.h&gt;&#10;&#10;int main(void)&#10;{&#10;    oric_cls();&#10;    oric_puts($row$, $column$, &quot;$text$&quot;);&#10;&#10;    for (;;) { }&#10;}" description="An Oric C program skeleton using &lt;oric.h&gt;." toReformat="true" toShortenFQNames="true">
+    <variable name="row" expression="" defaultValue="0" alwaysStopAt="true" />
+    <variable name="column" expression="" defaultValue="0" alwaysStopAt="true" />
+    <variable name="text" expression="" defaultValue="HELLO FROM C" alwaysStopAt="true" />
+    <context>
+      <option name="OTHER" value="true" />
+    </context>
+  </template>
+  <template name="oricputs" value="oric_puts($row$, $column$, &quot;$text$&quot;);" description="Writes a string at a row and column of the 40x28 text screen." toReformat="true" toShortenFQNames="true">
+    <variable name="row" expression="" defaultValue="0" alwaysStopAt="true" />
+    <variable name="column" expression="" defaultValue="0" alwaysStopAt="true" />
+    <variable name="text" expression="" defaultValue="HELLO" alwaysStopAt="true" />
+    <context>
+      <option name="OTHER" value="true" />
+    </context>
+  </template>
+  <template name="orickey" value="if ($key$()) {&#10;    $handler$();&#10;}" description="Polls one key of the Oric keyboard matrix and calls a handler." toReformat="true" toShortenFQNames="true">
+    <variable name="key" expression="" defaultValue="oric_key_left" alwaysStopAt="true" />
+    <variable name="handler" expression="" defaultValue="move_left" alwaysStopAt="true" />
+    <context>
+      <option name="OTHER" value="true" />
+    </context>
+  </template>
+</templateSet>

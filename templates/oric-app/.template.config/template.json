@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "OricSDK.NET",
+  "classifications": [ "Oric", "Retro", "6502" ],
+  "identity": "Oric.App.Assembly",
+  "name": "Oric 6502 application",
+  "description": "An Oric-1 / Oric Atmos program built with the Oric SDK for .NET. Produces an auto-running TAP file.",
+  "shortName": "oric-app",
+  "tags": {
+    "language": "Assembly",
+    "type": "project"
+  },
+  "sourceName": "OricApp",
+  "preferNameDirectory": true
+}

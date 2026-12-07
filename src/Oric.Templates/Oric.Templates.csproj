@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!--
+      Template pack: nothing compiles. netstandard2.1 is a placeholder framework
+      whose targeting pack ships with the .NET SDK, so packing works with no
+      NuGet sources configured.
+    -->
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <PackageId>Oric.Templates</PackageId>
+    <PackageType>Template</PackageType>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <IncludeContentInPack>true</IncludeContentInPack>
+    <ContentTargetFolders>content</ContentTargetFolders>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <IsPackable>true</IsPackable>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+    <Description>dotnet new templates for the Oric SDK for .NET: Oric 6502 and Oric C applications that build an auto-running TAP file.</Description>
+    <PackageTags>oric;6502;retro;osdk;atmos;templates;dotnet-new</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\templates\**\*"
+          Pack="true"
+          PackagePath="content\templates\%(RecursiveDir)%(Filename)%(Extension)"
+          Exclude="..\..\templates\**\bin\**;..\..\templates\**\obj\**" />
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>

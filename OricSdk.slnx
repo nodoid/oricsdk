@@ -4,6 +4,7 @@
     <Project Path="src/Oric.Core/Oric.Core.csproj" />
     <Project Path="src/Oric.Emulator/Oric.Emulator.csproj" />
     <Project Path="src/Oric.Sdk/Oric.Sdk.csproj" />
+    <Project Path="src/Oric.Templates/Oric.Templates.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Oric.Core.Tests/Oric.Core.Tests.csproj" />

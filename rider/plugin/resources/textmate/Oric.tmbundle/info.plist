@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>name</key>
+    <string>Oric 6502</string>
+    <key>uuid</key>
+    <string>0D3E1B9B-6A2C-4C6E-9C0F-5C2B7A5F1A11</string>
+    <key>description</key>
+    <string>6502 assembly as used by the Oric SDK for .NET</string>
+</dict>
+</plist>

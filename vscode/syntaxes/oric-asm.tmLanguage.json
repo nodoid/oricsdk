@@ -1,0 +1,103 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Oric Assembly",
+  "scopeName": "source.asm.6502",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#preprocessor" },
+    { "include": "#directives" },
+    { "include": "#strings" },
+    { "include": "#labels" },
+    { "include": "#numbers" },
+    { "include": "#opcodes" },
+    { "include": "#registers" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.semicolon.asm",
+          "match": ";.*$"
+        }
+      ]
+    },
+    "preprocessor": {
+      "patterns": [
+        {
+          "name": "meta.preprocessor.asm",
+          "match": "^\\s*#(define|undef|include|if|ifdef|ifndef|else|elif|endif|pragma|error)\\b"
+        },
+        {
+          "name": "meta.preprocessor.asm",
+          "begin": "^\\s*#define\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "beginCaptures": { "1": { "name": "entity.name.constant.asm" } },
+          "end": "$"
+        }
+      ]
+    },
+    "directives": {
+      "patterns": [
+        {
+          "name": "keyword.control.directive.asm",
+          "match": "(?i)^\\s*\\.(byte|word|text|asciiz|org|align|fill|ds|db|dw|equ|set|incbin|include|export|if|ifdef|ifndef|else|endif|macro|endm|repeat|endrepeat)\\b"
+        },
+        {
+          "name": "keyword.control.directive.asm",
+          "match": "(?i)(?<=\\s)\\.(byte|word|text|asciiz|org|align|fill|ds|db|dw|equ|set|incbin|include|export)\\b"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.asm",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            { "name": "constant.character.escape.asm", "match": "\\\\." }
+          ]
+        }
+      ]
+    },
+    "labels": {
+      "patterns": [
+        {
+          "name": "entity.name.label.asm",
+          "match": "^[A-Za-z_][A-Za-z0-9_]*:"
+        },
+        {
+          "name": "entity.name.label.asm",
+          "match": "^[A-Za-z_][A-Za-z0-9_]*(?=\\s*$)"
+        },
+        {
+          "name": "entity.name.function.label.asm",
+          "match": "^\\.?[A-Za-z_][A-Za-z0-9_]*(?=\\s+(?i:[a-z]{3}|\\.[a-z]+))"
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        { "name": "constant.numeric.hex.asm", "match": "\\$[0-9A-Fa-f]+" },
+        { "name": "constant.numeric.binary.asm", "match": "%[01]+" },
+        { "name": "constant.numeric.decimal.asm", "match": "\\b[0-9]+\\b" },
+        { "name": "keyword.operator.asm", "match": "[<>+\\-*/&|^]" }
+      ]
+    },
+    "opcodes": {
+      "patterns": [
+        {
+          "name": "keyword.instruction.asm",
+          "match": "(?i)\\b(adc|and|asl|bcc|bcs|beq|bit|bmi|bne|bpl|brk|bvc|bvs|clc|cld|cli|clv|cmp|cpx|cpy|dec|dex|dey|eor|inc|inx|iny|jmp|jsr|lda|ldx|ldy|lsr|nop|ora|pha|php|pla|plp|rol|ror|rti|rts|sbc|sec|sed|sei|sta|stx|sty|tax|tay|tsx|txa|txs|tya)\\b"
+        }
+      ]
+    },
+    "registers": {
+      "patterns": [
+        {
+          "name": "variable.language.register.asm",
+          "match": "(?i)(?<=[,\\s#])(a|x|y)(?=[,\\s)]|$)"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "Oric C main": {
+    "prefix": "oricmain",
+    "body": [
+      "#include <oric.h>",
+      "",
+      "int main(void)",
+      "{",
+      "    oric_cls();",
+      "    oric_puts(${1:0}, ${2:0}, \"${3:HELLO FROM C}\");",
+      "",
+      "    for (;;) { }",
+      "}"
+    ],
+    "description": "An Oric C program skeleton using <oric.h>."
+  },
+  "Oric text at position": {
+    "prefix": "oricputs",
+    "body": "oric_puts(${1:row}, ${2:column}, \"${3:HELLO}\");",
+    "description": "Writes a string at a row and column of the 40x28 text screen."
+  },
+  "Oric key poll": {
+    "prefix": "orickey",
+    "body": [
+      "if (${1:oric_key_left}()) {",
+      "    ${2:move_left}();",
+      "}"
+    ],
+    "description": "Polls one key of the Oric keyboard matrix and calls a handler."
+  }
+}

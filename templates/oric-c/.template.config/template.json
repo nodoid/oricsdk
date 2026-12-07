@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Paul F. Johnson",
+  "classifications": [ "Oric", "Retro", "6502", "C" ],
+  "identity": "Oric.App.C",
+  "name": "Oric C application",
+  "description": "An Oric-1 / Oric Atmos program written in C with the Oric SDK for .NET. Produces an auto-running TAP file.",
+  "shortName": "oric-c",
+  "tags": {
+    "language": "C",
+    "type": "project"
+  },
+  "sourceName": "OricC",
+  "preferNameDirectory": true
+}

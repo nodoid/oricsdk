@@ -1,0 +1,101 @@
+{
+  "name": "oric-sdk",
+  "displayName": "Oric SDK for .NET",
+  "description": "Build Oric-1 and Oric Atmos programs from Visual Studio Code: 6502 assembly highlighting, Oric C snippets, and build/run commands for the Oric.Sdk MSBuild SDK.",
+  "version": "1.0.0",
+  "publisher": "OricSDK",
+  "license": "SEE LICENSE IN LICENSE.txt",
+  "icon": "icon.png",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets",
+    "Other"
+  ],
+  "keywords": [
+    "oric",
+    "6502",
+    "retro",
+    "osdk",
+    "atmos",
+    "assembly",
+    "taps"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nodoid/oricsdk.git"
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onCommand:oric.buildTape",
+    "onCommand:oric.runTape",
+    "onCommand:oric.newProject"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "oric-asm",
+        "aliases": [
+          "Oric assembly",
+          "6502 assembly"
+        ],
+        "extensions": [
+          ".s",
+          ".inc"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "oric-asm",
+        "scopeName": "source.asm.6502",
+        "path": "./syntaxes/oric-asm.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "oric-asm",
+        "path": "./snippets/oric-asm.json"
+      },
+      {
+        "language": "c",
+        "path": "./snippets/oric-c.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "oric.buildTape",
+        "title": "Build tape",
+        "category": "Oric"
+      },
+      {
+        "command": "oric.runTape",
+        "title": "Build and run in emulator",
+        "category": "Oric"
+      },
+      {
+        "command": "oric.newProject",
+        "title": "New project",
+        "category": "Oric"
+      }
+    ],
+    "configuration": {
+      "title": "Oric",
+      "properties": {
+        "oric.emulator": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the Oric emulator executable. Passed to the build as ORIC_EMULATOR when running a tape."
+        },
+        "oric.projectFile": {
+          "type": "string",
+          "default": "",
+          "description": "Project to build. Defaults to the first Oric.Sdk project in the workspace."
+        }
+      }
+    }
+  }
+}
