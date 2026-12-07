@@ -27,6 +27,9 @@ public sealed class BuildOptions
     public IReadOnlyDictionary<string, string> Defines { get; init; } =
         new Dictionary<string, string>(StringComparer.Ordinal);
 
+    /// <summary>The machine the program is built for; drives predefined symbols and the RAM check.</summary>
+    public OricTarget Target { get; init; } = OricTarget.Default;
+
     public int MaxPasses { get; init; } = 8;
 }
 

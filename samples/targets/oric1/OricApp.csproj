@@ -1,0 +1,12 @@
+<Project Sdk="Oric.Sdk/1.0.0">
+
+  <PropertyGroup>
+    <AssemblyName>ORIC1</AssemblyName>
+    <OricTarget>oric1</OricTarget>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <OricSource Include="..\main.s" />
+  </ItemGroup>
+
+</Project>

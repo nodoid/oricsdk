@@ -1,3 +1,19 @@
+Oric SDK for .NET 1.1.0
+=======================
+
+Machine targets.
+
+What changed
+------------
+- The project templates now ask for the target machine: Oric-1, Oric Atmos,
+  Oric Stratos or Oric Telestrat. The choice is written to the project as
+  OricTarget, so the build uses the right memory map from the start.
+- The Oric.Sdk MSBuild SDK accepts OricTarget and checks the linked image and
+  .bss against the machine's RAM. The Stratos and Telestrat can use their banked
+  top 16K; the Oric-1 and Atmos stop at $BFFF.
+- The generated project can still be retargeted by editing OricTarget in the
+  project file.
+
 Oric SDK for .NET 1.0.0
 =======================
 

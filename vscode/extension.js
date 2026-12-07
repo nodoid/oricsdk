@@ -122,6 +122,19 @@ async function newProject() {
         return;
     }
 
+    const machine = await vscode.window.showQuickPick(
+        [
+            { label: 'Oric Atmos', description: 'atmos - 48K RAM, BASIC 1.1', id: 'atmos' },
+            { label: 'Oric-1', description: 'oric1 - 48K RAM, BASIC 1.0', id: 'oric1' },
+            { label: 'Oric Stratos', description: 'stratos - 64K RAM, banked ROM (prototype)', id: 'stratos' },
+            { label: 'Oric Telestrat', description: 'telestrat - 64K RAM, banked ROM and disk', id: 'telestrat' }
+        ],
+        { placeHolder: 'Target machine' }
+    );
+    if (!machine) {
+        return;
+    }
+
     const name = await vscode.window.showInputBox({
         prompt: 'Project name',
         value: 'OricApp',
@@ -143,10 +156,12 @@ async function newProject() {
         return;
     }
 
-    const target = path.join(parent[0].fsPath, name);
+    const projectPath = path.join(parent[0].fsPath, name);
     const terminal = vscode.window.createTerminal({ name: 'Oric new project', cwd: parent[0].fsPath });
     terminal.show(true);
-    terminal.sendText(`dotnet new ${template.template} -n "${name}" -o "${target}"`, true);
+    terminal.sendText(
+        `dotnet new ${template.template} -n "${name}" -o "${projectPath}" --target ${machine.id}`,
+        true);
 }
 
 function activate(context) {

@@ -53,6 +53,11 @@ Remove-Item (Join-Path $env:USERPROFILE '.nuget\packages\oric.sdk') -Recurse -Fo
 dotnet build samples\hello -c $Configuration --nologo
 dotnet build samples\disk -c $Configuration -t:OricDsk --nologo
 
+# The same source built for a 48K and a 64K machine.
+Write-Host "==> Building the target samples"
+dotnet build samples\targets\oric1 -c $Configuration --nologo
+dotnet build samples\targets\telestrat -c $Configuration --nologo
+
 Write-Host ''
 Write-Host 'Artifacts:'
 Get-ChildItem $packages, $vsix, "samples\hello\bin\$Configuration\*.tap", "samples\disk\bin\$Configuration\*.dsk" -ErrorAction SilentlyContinue | ForEach-Object { Write-Host $_.FullName }

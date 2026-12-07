@@ -13,7 +13,7 @@ project builds from `dotnet`, Rider and this extension.
 - **Commands** (press `Ctrl+Shift+P` and type *Oric*):
   - `Oric: Build tape` — `dotnet build` on the project that references `Oric.Sdk`.
   - `Oric: Build and run in emulator` — `dotnet build -t:Execute`.
-  - `Oric: New project` — runs `dotnet new` with the assembly or C template.
+  - `Oric: New project` — runs `dotnet new` with the assembly or C template, asking for the target machine.
 
 ## Getting started
 
@@ -25,7 +25,8 @@ project builds from `dotnet`, Rider and this extension.
 
    (On this machine they may already be installed by the SDK's `install` script.)
 
-2. `Oric: New project`, pick a template, name it, choose a folder.
+2. `Oric: New project`, pick a template, then the target machine (Oric-1, Atmos,
+   Stratos or Telestrat), name it and choose a folder.
 3. Open the new folder and run `Oric: Build tape`. The tape appears in
    `bin/Debug/NAME.tap`.
 4. `Oric: Build and run in emulator` needs Oricutron on `PATH`, or set

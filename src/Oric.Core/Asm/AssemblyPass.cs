@@ -68,6 +68,9 @@ internal sealed class AssemblyPass
     /// <summary>First address available to <c>.bss</c> once text is emitted.</summary>
     public int NextBssStart => ImageEnd >= 0 ? ImageEnd + 1 : _options.LoadAddress;
 
+    /// <summary>One past the last address reserved by <c>.bss</c>; zero when there is none.</summary>
+    public int BssHighWater { get; private set; }
+
     public void Run()
     {
         _textPc = _options.LoadAddress;
@@ -747,6 +750,7 @@ internal sealed class AssemblyPass
 
             case Section.Bss:
                 _bssPc += count;
+                BssHighWater = Math.Max(BssHighWater, _bssPc);
                 if (_bssPc > 0x10000)
                 {
                     Diagnostics.Error("ORIC012", "BSS allocation overflows past $FFFF.", location);

@@ -7,6 +7,7 @@
 dotnet new install Oric.Templates
 dotnet new oric-app -n MyGame      # 6502 assembly
 dotnet new oric-c   -n MyGameC     # C
+dotnet new oric-app -n MyGame --target telestrat   # Oric-1, atmos, stratos or telestrat
 cd MyGame && dotnet build          # writes bin/Debug/MyGame.tap
 ```
 

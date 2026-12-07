@@ -5,6 +5,7 @@
     <OricLinkAddress>$0600</OricLinkAddress>
     <OricEntrySymbol>main</OricEntrySymbol>
     <OricAutoRun>true</OricAutoRun>
+    <OricTarget>atmos</OricTarget>
   </PropertyGroup>
 
 </Project>

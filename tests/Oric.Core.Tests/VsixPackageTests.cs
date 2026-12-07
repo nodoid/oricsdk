@@ -19,6 +19,9 @@ public class VsixPackageTests
         @"ItemTemplates\OricCHeader.zip",
         @"ItemTemplates\OricIncludeFile.zip",
         @"Snippets\OricC\OricC.pkgdef",
+        @"icon.png",
+        @"overview.md",
+        @"LICENSE.txt",
     ];
 
     [Fact]
@@ -33,8 +36,12 @@ public class VsixPackageTests
 
         Assert.Equal(ExpectedAssets.OrderBy(path => path, StringComparer.Ordinal), paths);
         Assert.All(assets, asset => Assert.False(string.IsNullOrWhiteSpace((string?)asset.Attribute("Type"))));
+        // Marketplace listing assets (icon, overview, licence) are read from the VSIX
+        // root and carry no d:TargetPath; only the payload assets are installed.
         var design = XNamespace.Get("http://schemas.microsoft.com/developer/vsx-schema-design/2011");
-        Assert.All(assets, asset => Assert.False(string.IsNullOrWhiteSpace((string?)asset.Attribute(design + "TargetPath"))));
+        Assert.All(
+            assets.Where(asset => !((string)asset.Attribute("Type")!).StartsWith("Microsoft.VisualStudio.Services.", StringComparison.Ordinal)),
+            asset => Assert.False(string.IsNullOrWhiteSpace((string?)asset.Attribute(design + "TargetPath"))));
 
         var identity = manifest.Descendants(ns + "Identity").Single();
         Assert.Equal("OricSdk.VisualStudio", (string?)identity.Attribute("Id"));
@@ -88,8 +95,10 @@ public class VsixPackageTests
                 .ToList();
 
             Assert.NotEmpty(files);
+            // vstemplate paths use Windows separators, which are literal characters
+            // on Unix, so translate before touching the file system.
             Assert.All(files, file => Assert.True(
-                File.Exists(Path.Combine(directory, file)),
+                File.Exists(Path.Combine(directory, file.Replace('\\', Path.DirectorySeparatorChar))),
                 $"{templateFile} references missing file '{file}'."));
         }
     }

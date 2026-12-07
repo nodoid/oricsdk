@@ -32,6 +32,7 @@ internal static class Program
                 "-v" or "--version" => Version(),
                 "build" => Build(args[1..], tape: true),
                 "asm" => Build(args[1..], tape: false),
+                "targets" => ListTargets(),
                 "info" => Info(args[1..]),
                 "bas" => CompileBasic(args[1..]),
                 "cc" => CompileC(args[1..]),
@@ -122,6 +123,7 @@ internal static class Program
                 .Append(CAssemblyInterop.IncludeDirectory)
                 .ToList(),
             Defines = defines,
+            Target = ParseTarget(arguments.Option("target")),
         };
 
         var result = OricAssembler.BuildFromFiles(arguments.Inputs, options);
@@ -295,6 +297,7 @@ internal static class Program
                 .Append(CAssemblyInterop.IncludeDirectory)
                 .ToList(),
             Defines = ParseDefines(arguments.Defines),
+            Target = ParseTarget(arguments.Option("target")),
         };
 
         try
@@ -525,6 +528,42 @@ internal static class Program
         }
     }
 
+    private static OricTarget ParseTarget(string? text)
+    {
+        if (text is null)
+        {
+            return OricTarget.Default;
+        }
+
+        return OricTarget.TryParse(text, out var target)
+            ? target
+            : throw new UsageException(
+                $"unknown target '{text}'. Use {string.Join(", ", OricTarget.All.Select(static target => target.Id))}.");
+    }
+
+    private static int ListTargets()
+    {
+        Console.WriteLine("Targets (default: atmos)");
+        Console.WriteLine();
+        Console.WriteLine("Id          Machine         RAM   Screen  ROM");
+        Console.WriteLine("---------------------------------------------------------------------");
+        foreach (var target in OricTarget.All)
+        {
+            Console.WriteLine(
+                $"{target.Id,-11} {target.Name,-14} {target.RamSize / 1024,3}K  ${target.ScreenAddress:X4}   {target.Rom}");
+        }
+
+        Console.WriteLine();
+        foreach (var target in OricTarget.All)
+        {
+            Console.WriteLine($"{target.Name} ({target.Year}) - {target.Description}");
+            Console.WriteLine($"  {target.Notes}");
+            Console.WriteLine();
+        }
+
+        return 0;
+    }
+
     private static int ParseTracks(string? text)
     {
         if (text is null)
@@ -603,7 +642,7 @@ internal static class Program
             ? ParseNumber(frameText, 300, "frame count")
             : headless ? 300 : 0;
 
-        var machine = OricMachine.FromTape(file);
+        var machine = OricMachine.FromTape(file, ParseTarget(arguments.Option("target")));
         machine.ClearScreen();
 
         // The run entry point is the generated stub at the load address; the stack
@@ -873,6 +912,7 @@ internal static class Program
             Usage:
               oric build <sources...> [-o output.tap] [options]   Assemble, link and package a .tap
               oric asm   <sources...> [-o output.bin] [options]   Assemble and link a raw image
+              oric targets                                        List the machines that can be targeted
               oric info  <file.tap>                                List the files on a tape image
               oric bas   <file.bas> [-o file.tap] [options]        Compile BASIC source to a tape
               oric cc    <file.c|file.s...> [-o file.tap] [options] Compile C and assembly sources to a tape
@@ -894,11 +934,12 @@ internal static class Program
                   --map             Print the symbol map
                   --map-file <path> Write the symbol map to a file
                   --format <tap|bin|dsk> Output kind (default: tap)
+                  --target <machine> Target machine: oric1, atmos, stratos or telestrat
                   --verbose         Print the symbol map after a successful build
 
             C options:
               --emit-asm <path>      Write the generated 6502 assembly to a file
-              --addr, --entry, --no-runtime, --no-autorun, -I and -D as for build
+              --addr, --entry, --target, --no-runtime, --no-autorun, -I and -D as for build
 
             BASIC options:
               --first <n>            First auto line number (default: 10)
@@ -916,6 +957,7 @@ internal static class Program
               --frames <n>           Headless frame count, prints the final screen
               --headless             Do not read the keyboard or render live
               --script "f=key,..."   Press keys at frames, e.g. "20=space,60=left"
+              --target <machine>     Machine to emulate (default: atmos)
 
             Environment:
               ORIC_EMULATOR          Emulator executable used by 'oric run'
@@ -931,7 +973,7 @@ internal sealed class CommandArguments
     {
         "output", "name", "addr", "entry", "emulator", "map-file", "include", "define",
         "label", "init", "tracks", "format", "first", "step", "instructions", "frames", "script",
-        "emit-asm",
+        "emit-asm", "target",
     };
 
     private static readonly HashSet<string> BooleanOptions = new(StringComparer.OrdinalIgnoreCase)

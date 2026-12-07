@@ -14,6 +14,7 @@
     <OricLinkRuntime Condition="'$(OricLinkRuntime)' == ''">true</OricLinkRuntime>
     <OricAutoRun Condition="'$(OricAutoRun)' == ''">true</OricAutoRun>
     <OricTapeName Condition="'$(OricTapeName)' == ''">$(AssemblyName)</OricTapeName>
+    <OricTarget Condition="'$(OricTarget)' == ''">atmos</OricTarget>
 
     <!-- Microsoft.NET.Sdk already sets TargetPath to a .dll, so the tape path is
          computed separately and then published as TargetPath. It has to be an
@@ -89,7 +90,7 @@
     <WriteLinesToFile File="$(OricResponseFile)" Overwrite="false" Lines="@(OricCSource->'%(FullPath)')" Condition="'$(OricCompileLanguage)' == 'c'" />
     <WriteLinesToFile File="$(OricResponseFile)" Overwrite="false" Lines="@(OricSource->'%(FullPath)')" Condition="'$(OricCompileLanguage)' == 'c'" />
     <WriteLinesToFile File="$(OricResponseFile)" Overwrite="false"
-                      Lines="-o;$(TargetPath);--name;$(OricTapeName);--addr;$(OricLinkAddress);--entry;$(OricEntrySymbol)" />
+                      Lines="-o;$(TargetPath);--name;$(OricTapeName);--addr;$(OricLinkAddress);--entry;$(OricEntrySymbol);--target;$(OricTarget)" />
     <WriteLinesToFile File="$(OricResponseFile)" Overwrite="false" Condition="'$(OricCompileLanguage)' == 'asm'" Lines="--map-file;$(OricMapFile)" />
     <WriteLinesToFile File="$(OricResponseFile)" Overwrite="false" Condition="'$(OricCompileLanguage)' == 'c'" Lines="--emit-asm;$(IntermediateOutputPath)$(AssemblyName).s" />
     <WriteLinesToFile File="$(OricResponseFile)" Overwrite="false" Condition="'$(OricLinkRuntime)' != 'true'" Lines="--no-runtime" />

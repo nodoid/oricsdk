@@ -14,6 +14,7 @@ Project properties (see `OricApp.csproj`):
 
 | Property | Default | Meaning |
 | --- | --- | --- |
+| `OricTarget` | `atmos` | Machine to build for: `oric1`, `atmos`, `stratos` or `telestrat` |
 | `OricLinkAddress` | `$0600` | Address the program is linked at |
 | `OricEntrySymbol` | `main` | Symbol called by the generated start-up stub |
 | `OricLinkRuntime` | `true` | Emit the `JSR entry / RTS` stub, like OSDK's `header.s` |

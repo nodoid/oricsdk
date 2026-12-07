@@ -1,0 +1,12 @@
+<Project Sdk="Oric.Sdk/1.0.0">
+
+  <PropertyGroup>
+    <AssemblyName>TELESTRAT</AssemblyName>
+    <OricTarget>telestrat</OricTarget>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <OricSource Include="..\main.s" />
+  </ItemGroup>
+
+</Project>

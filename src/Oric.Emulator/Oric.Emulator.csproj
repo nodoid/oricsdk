@@ -4,7 +4,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <Description>ROM-free Oric-1/Atmos emulator used to run Oric SDK programs.</Description>
+    <Description>ROM-free Oric emulator (Oric-1, Atmos, Stratos and Telestrat memory profiles) used to run Oric SDK programs.</Description>
   </PropertyGroup>
 
   <ItemGroup>

@@ -3,8 +3,9 @@
 **Author:** Paul F. Johnson  
 **Licence:** DILLIGAF (see [LICENSE](LICENSE))
 
-A C# port of the Oric SDK toolchain for the Oric-1 and Oric Atmos, plus a Visual
-Studio extension that creates Oric projects. Targets **.NET 10+**; no Windows or
+A C# port of the Oric SDK toolchain for the Oric-1 and Oric Atmos, with target
+profiles for the later Oric Stratos and Telestrat, plus a Visual Studio extension
+that creates Oric projects. Targets **.NET 10+**; no Windows or
 Wine is required.
 
 It assembles and links 6502 sources and writes a real Oric `.tap` tape image with
@@ -58,6 +59,7 @@ samples/mixed/          C and assembly in one project, sharing the C ABI
 samples/disk/           Sedoric disk image with an auto-exec INIST
 samples/invaders/       Oric Invaders, a playable text-mode game in assembly
 samples/invaders-c/     the same game in C, with its hot loops in fast.s
+samples/targets/        one source built for both an Oric-1 and a Telestrat
 ```
 
 ## Requirements
@@ -78,7 +80,7 @@ Rider plugin are built separately (see below): they need Node and a Rider
 installation, which the SDK build does not.
 
 ```bash
-dotnet test tests/Oric.Core.Tests        # 229 tests
+dotnet test tests/Oric.Core.Tests        # 244 tests
 ```
 
 ## Using the CLI
@@ -118,6 +120,38 @@ Build options:
 from its own directory, so it finds the ROMs and menus it loads relative to its
 executable, and it is given the absolute tape path (Oricutron autodetects it).
 
+### Machine targets
+
+`oric build`, `oric cc` and `oric play` take `--target`, which selects the machine
+the program is for; `oric targets` prints the list. The default is `atmos`.
+
+| Target | Machine | Year | RAM | ROM | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `oric1` | Oric-1 | 1983 | 48K | BASIC 1.0 at `$C000` | 16K board not targeted: no RAM above `$3FFF`, no disk interface |
+| `atmos` | Oric Atmos | 1984 | 48K | BASIC 1.1 at `$C000` | Same map as the 48K Oric-1; 16K overlay RAM behind the ROM, shown by ROMDIS |
+| `stratos` | Oric Stratos (IQ164) | 1985 | 64K | cartridges paged into `$C000` | Prototype only; second 6522 VIA at `$0320` |
+| `telestrat` | Oric Telestrat | 1986 | 64K | Telemon in bank 7, HyperBASIC in bank 6 | Second VIA at `$0320`, 6551 ACIA at `$031C`, disk standard |
+
+All four keep the 40x28 text screen at `$BB80` and the character set at `$B400`;
+the Stratos and Telestrat page `$C000-$FFFF` in eight 16K banks, bank 0 being the
+top 16K of internal RAM. The target injects `ORIC_TARGET_<ID>` and the short form
+`<ID>` as preprocessor symbols, so one source tree can hold per-machine code:
+
+```asm
+#ifdef TELESTRAT
+        lda #$00                ; bank 0: internal RAM in the top window
+        sta $0321               ; VIA 2 port A selects the bank
+#endif
+```
+
+The build also checks the linked image, and the `.bss` after it, against the
+target's RAM. A program reaching past `$BFFF` on an Oric-1 or Atmos fails with
+`ORIC016`; on the Stratos and Telestrat it is accepted with `ORIC017`, because
+there the top 16K is a banked window. `samples/targets` builds one source for both
+an Oric-1 and a Telestrat. `oric play --target` applies the same RAM size and bank
+window. The emulator does not implement cartridge ROMs, the
+Telestrat's ACIA/Minitel or the extra VIA beyond bank selection.
+
 ## Using the MSBuild project SDK
 
 `Oric.Sdk` turns a project file into an Oric build:
@@ -136,8 +170,9 @@ executable, and it is given the absolute tape path (Oricutron autodetects it).
 `*.s` in the project directory is compiled by default; override with
 `<OricSource Include="..." />`.
 
-Other properties: `OricLinkRuntime`, `OricAutoRun`, `OricTapeName`,
-`OricDefines`, `OricIncludePaths`, `OricEmulator`, `OricExtraArguments`.
+Other properties: `OricTarget` (machine, default `atmos`), `OricLinkRuntime`,
+`OricAutoRun`, `OricTapeName`, `OricDefines`, `OricIncludePaths`, `OricEmulator`,
+`OricExtraArguments`.
 
 Targets: `Build`, `Rebuild`, `Clean`, `Execute` (launch the emulator). In Visual
 Studio, F5 and Ctrl+F5 run `Execute` through the project's
@@ -173,6 +208,9 @@ dotnet new install artifacts/packages/Oric.Templates.1.0.0.nupkg
 dotnet new oric-app -n MyGame      # 6502 assembly
 dotnet new oric-c   -n MyGameC     # C
 ```
+
+Both take `--target oric1|atmos|stratos|telestrat` (default `atmos`), which is
+written into the project as `OricTarget`.
 
 Installed templates appear in Rider's **New Solution** dialog and in the C# Dev
 Kit project list in VS Code. `install.sh` installs them automatically.

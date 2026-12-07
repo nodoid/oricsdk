@@ -42,6 +42,11 @@ rm -rf "$HOME/.nuget/packages/oric.sdk"
 "$dotnet" build samples/disk -c "$configuration" -t:OricDsk --nologo
 "$dotnet" build samples/invaders -c "$configuration" --nologo
 
+# The same source built for a 48K and a 64K machine.
+echo "==> Building the target samples"
+"$dotnet" build samples/targets/oric1 -c "$configuration" --nologo
+"$dotnet" build samples/targets/telestrat -c "$configuration" --nologo
+
 # The C sample is compiled by the 'oric cc' front end rather than the MSBuild SDK.
 echo "==> Building the C sample"
 mkdir -p "$root/samples/invaders-c/bin/$configuration"

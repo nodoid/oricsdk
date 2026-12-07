@@ -22,6 +22,13 @@ internal sealed class Preprocessor
     {
         _options = options;
         _diagnostics = diagnostics;
+
+        // Machine symbols first, so an explicit -D on the command line can override one.
+        foreach (var (name, value) in options.Target.PreprocessorDefines)
+        {
+            _macros[name] = value;
+        }
+
         foreach (var (name, value) in options.Defines)
         {
             _macros[name] = value ?? "1";

@@ -120,6 +120,27 @@ public static class OricAssembler
 
         var bag = new DiagnosticBag();
         bag.AddRange(passDiagnostics);
+
+        // The image and the .bss that follows it have to fit the machine's RAM.
+        var target = options.Target;
+        var highest = Math.Max(finalPass.ImageEnd, finalPass.BssHighWater - 1);
+        if (highest > target.RamEnd)
+        {
+            bag.AddRange([new Diagnostic(
+                DiagnosticLevel.Error,
+                "ORIC016",
+                $"The program reaches ${highest:X4}, past the top of {target.Name} RAM (${target.RamEnd:X4}). " +
+                $"{target.Name} has {target.RamSize / 1024}K of RAM. Link lower, shrink .bss, or build for a machine with more memory.")]);
+        }
+        else if (highest > 0xBFFF && target.HasBankedMemory)
+        {
+            bag.AddRange([new Diagnostic(
+                DiagnosticLevel.Warning,
+                "ORIC017",
+                $"The program uses ${highest:X4}, inside the banked $C000-$FFFF window. " +
+                $"{target.Name} shows a cartridge ROM there until bank 0 is selected, so switch banks before running it.")]);
+        }
+
         if (bag.HasErrors)
         {
             return new BuildResult

@@ -3,10 +3,17 @@ using Oric.Tap;
 namespace Oric.Emulator;
 
 /// <summary>
-/// A ROM-free Oric-1/Atmos: 64K RAM, the 6522 VIA with the AY-3-8912 column latch
+/// A ROM-free Oric machine: the 6502, the 6522 VIA with the AY-3-8912 column latch
 /// (the documented keyboard scan) and the 40x28 text screen at $BB80. Programs are
 /// loaded straight into RAM, so no copyrighted ROM is needed to run them.
 /// </summary>
+/// <remarks>
+/// <see cref="Target"/> decides how much RAM accepts writes and what sits in the paged
+/// window at $C000-$FFFF. ROMs are not present, so the window reads as zero (which the
+/// CPU treats as BRK), and the Stratos/Telestrat banks are modelled only as bank 0
+/// (internal RAM) or an absent cartridge. Their extra chips answer just enough for
+/// polling code not to hang.
+/// </remarks>
 public sealed class OricMachine : IBus
 {
     public const ushort TextScreen = 0xBB80;
@@ -18,6 +25,7 @@ public sealed class OricMachine : IBus
     private readonly byte[] _psg = new byte[16];
     private readonly bool[,] _keys = new bool[8, 8];
 
+    private byte _bank = 7;
     private byte _orb;
     private byte _ora;
     private byte _ddra = 0x00;
@@ -25,13 +33,17 @@ public sealed class OricMachine : IBus
     private byte _pcr;
     private int _psgRegister;
 
-    public OricMachine()
+    public OricMachine(OricTarget? target = null)
     {
+        Target = target ?? OricTarget.Default;
         _psg[14] = 0xFF;
         Cpu = new Cpu6502(this);
     }
 
     public Cpu6502 Cpu { get; }
+
+    /// <summary>The machine this instance models.</summary>
+    public OricTarget Target { get; }
 
     /// <summary>AY-3-8912 register 14, the active-low keyboard column latch.</summary>
     public byte KeyboardColumn => _psg[14];
@@ -63,7 +75,30 @@ public sealed class OricMachine : IBus
             case 0x030E:
                 return 0x00;
 
+            case 0x031C when Target.Acia is not null:
+                return 0x00;
+
+            case 0x031D when Target.Acia is not null:
+                // Transmit register empty; nothing has been received.
+                return 0x10;
+
+            case 0x031E or 0x031F when Target.Acia is not null:
+                return 0x00;
+
+            case 0x0320 or 0x0322 or 0x0323 when Target.SecondVia is not null:
+                return 0x00;
+
+            case 0x0321 when Target.SecondVia is not null:
+                // VIA 2 port A: PA0-PA2 select the 16K bank at $C000.
+                return _bank;
+
             default:
+                if (Target.HasBankedMemory && address >= Target.RomStart)
+                {
+                    // Bank 0 is the top of internal RAM; no cartridge ROM is loaded.
+                    return _bank == 0 ? _ram[address] : (byte)0x00;
+                }
+
                 return _ram[address];
         }
     }
@@ -111,8 +146,32 @@ public sealed class OricMachine : IBus
             case 0x030E:
                 return;
 
+            case 0x031C when Target.Acia is not null:
+                return;
+
+            case 0x0320 or 0x0322 or 0x0323 when Target.SecondVia is not null:
+                return;
+
+            case 0x0321 when Target.SecondVia is not null:
+                _bank = (byte)(value & 0x07);
+                return;
+
             default:
-                _ram[address] = value;
+                if (Target.HasBankedMemory && address >= Target.RomStart)
+                {
+                    if (_bank == 0)
+                    {
+                        _ram[address] = value;
+                    }
+
+                    return;
+                }
+
+                if (address <= Target.RamEnd)
+                {
+                    _ram[address] = value;
+                }
+
                 return;
         }
     }
@@ -171,9 +230,9 @@ public sealed class OricMachine : IBus
         }
     }
 
-    public static OricMachine FromTape(TapFile file)
+    public static OricMachine FromTape(TapFile file, OricTarget? target = null)
     {
-        var machine = new OricMachine();
+        var machine = new OricMachine(target);
         machine.Load(file.StartAddress, file.Data);
 
         // The SDK's four byte runtime stub is JSR entry / RTS. Put a halt address on

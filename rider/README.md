@@ -1,20 +1,26 @@
 # Oric SDK for Rider
 
-JetBrains Rider support for Oric-1 and Oric Atmos projects. Like the Visual
-Studio extension this is template-and-editor only: building is done by the
+JetBrains Rider support for Oric-1, Atmos, Stratos and Telestrat projects. Like
+the Visual Studio extension this is template-and-editor only: building is done by the
 `Oric.Sdk` MSBuild project SDK, which Rider drives through its normal .NET build.
 
 ## What the plugin adds
 
 | Asset | Description |
 | --- | --- |
+| New Oric Project action | **File → New Oric Project...** (also under **Tools**) asks for the template, the target machine, a name and a folder, then runs `dotnet new ... --target <machine>`; the project opens with `OricTarget` already set |
 | TextMate grammar | Syntax highlighting for 6502 assembly in `.s` and `.inc`: mnemonics, directives, `#define`/`#include`, labels, hex and binary numbers, `;` comments |
 | Live templates | `oricmain`, `oricputs`, `orickey` for Oric C, in every file type |
 
 ## What Rider provides on its own
 
 - **New Solution → Oric 6502 application / Oric C application**, once the
-  `Oric.Templates` package is installed (`dotnet new install Oric.Templates`).
+  `Oric.Templates` package is installed *for the user account Rider runs as*
+  (`dotnet new install Oric.Templates`). Where Rider surfaces `dotnet new`
+  templates, the dialog also asks for the target machine (Oric-1, Atmos, Stratos
+  or Telestrat) and writes it to the project as `OricTarget`. Rider builds that
+  read templates from their bundled folders only will not list them; use the
+  plugin's **New Oric Project...** action instead, which runs the same command.
 - Build, rebuild, clean and the Errors tool window for the generated project,
   because it is a normal `Microsoft.NET.Sdk`-derived project.
 - Run the tape with a terminal command (there is no 6502 debugger):

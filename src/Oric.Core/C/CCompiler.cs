@@ -9,6 +9,9 @@ public sealed class CCompilerOptions
 
     public string EntrySymbol { get; init; } = "main";
 
+    /// <summary>The machine the program is built for.</summary>
+    public OricTarget Target { get; init; } = OricTarget.Default;
+
     public bool LinkRuntime { get; init; } = true;
 
     /// <summary>Emit only functions reachable from the entry symbol (and the globals they use).</summary>
@@ -71,7 +74,7 @@ public static class CCompiler
                 includePaths.AddRange(options.IncludePaths);
             }
 
-            var preprocessor = new CPreprocessor(includePaths, options?.Defines, CStandardLibrary.Files);
+            var preprocessor = new CPreprocessor(includePaths, DefineSet(options), CStandardLibrary.Files);
             var text = preprocessor.Process(source, directory);
             usedHeader |= preprocessor.IncludedVirtualFiles.Contains(CStandardLibrary.OricHeaderName);
             units.Add(CParser.Parse(text));
@@ -143,11 +146,32 @@ public static class CCompiler
         Path.GetExtension(path).Equals(".s", StringComparison.OrdinalIgnoreCase)
         || Path.GetExtension(path).Equals(".asm", StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>Machine symbols plus the user's defines, with the explicit ones winning.</summary>
+    private static IReadOnlyDictionary<string, string> DefineSet(CCompilerOptions? options)
+    {
+        var defines = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var (name, value) in (options?.Target ?? OricTarget.Default).PreprocessorDefines)
+        {
+            defines[name] = value;
+        }
+
+        if (options is not null)
+        {
+            foreach (var (name, value) in options.Defines)
+            {
+                defines[name] = value;
+            }
+        }
+
+        return defines;
+    }
+
     private static BuildOptions CreateBuildOptions(CCompilerOptions? options) => new()
     {
         LoadAddress = options?.LoadAddress ?? 0x0600,
         EntrySymbol = options?.EntrySymbol ?? "main",
         LinkRuntime = options?.LinkRuntime ?? true,
+        Target = options?.Target ?? OricTarget.Default,
         IncludePaths = (options?.IncludePaths ?? Array.Empty<string>())
             .Append(CAssemblyInterop.IncludeDirectory)
             .Distinct(StringComparer.Ordinal)

@@ -11,5 +11,20 @@
     "type": "project"
   },
   "sourceName": "OricC",
-  "preferNameDirectory": true
+  "preferNameDirectory": true,
+  "symbols": {
+    "OricTarget": {
+      "type": "parameter",
+      "datatype": "choice",
+      "description": "Machine the program is built for",
+      "choices": [
+        { "choice": "oric1", "description": "Oric-1 (48K)" },
+        { "choice": "atmos", "description": "Oric Atmos (48K)" },
+        { "choice": "stratos", "description": "Oric Stratos / IQ164 (64K, prototype)" },
+        { "choice": "telestrat", "description": "Oric Telestrat (64K, banked ROM)" }
+      ],
+      "defaultValue": "atmos",
+      "replaces": "__OricTarget__"
+    }
+  }
 }

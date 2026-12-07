@@ -1,11 +1,12 @@
 <idea-plugin>
   <id>com.oricsdk.oric-sdk</id>
   <name>Oric SDK for .NET</name>
-  <version>1.0.0</version>
+  <version>1.1.0</version>
   <vendor url="https://github.com/nodoid/oricsdk">Paul F. Johnson</vendor>
 
   <description><![CDATA[
-    Oric-1 and Oric Atmos development in JetBrains Rider.
+    Oric-1, Oric Atmos, Oric Stratos and Oric Telestrat development in JetBrains
+    Rider.
 
     <ul>
       <li>Syntax highlighting for 6502 assembly (<code>.s</code>, <code>.inc</code>)
@@ -23,6 +24,14 @@
     <code>dotnet build -t:Execute</code>.
   ]]></description>
 
+  <change-notes><![CDATA[
+    1.1.0: the Oric.Templates project templates expose the target machine
+    (Oric-1, Atmos, Stratos or Telestrat) in Rider's New Solution dialog, a new
+    File > New Oric Project action offers the same machine picker without
+    depending on Rider's template list, and the Oric.Sdk build checks the program
+    against that machine's RAM.
+  ]]></change-notes>
+
   <idea-version since-build="241" />
 
   <depends>com.intellij.modules.platform</depends>
@@ -32,4 +41,14 @@
     <textmate.bundleProvider implementation="com.oricsdk.rider.OricTextMateBundleProvider" />
     <defaultLiveTemplates file="liveTemplates/Oric" />
   </extensions>
+
+  <actions>
+    <action id="OricSdk.NewProject"
+            class="com.oricsdk.rider.CreateOricProjectAction"
+            text="New Oric Project..."
+            description="Create an Oric project for a chosen machine">
+      <add-to-group group-id="FileMenu" anchor="last" />
+      <add-to-group group-id="ToolsMenu" anchor="last" />
+    </action>
+  </actions>
 </idea-plugin>

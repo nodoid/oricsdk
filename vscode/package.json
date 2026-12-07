@@ -2,7 +2,7 @@
   "name": "oric-sdk",
   "displayName": "Oric SDK for .NET",
   "description": "Build Oric-1 and Oric Atmos programs from Visual Studio Code: 6502 assembly highlighting, Oric C snippets, and build/run commands for the Oric.Sdk MSBuild SDK.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "publisher": "OricSDK",
   "license": "SEE LICENSE IN LICENSE.txt",
   "icon": "icon.png",
