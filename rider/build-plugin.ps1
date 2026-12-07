@@ -36,7 +36,8 @@ try {
     ) -join ';'
 
     Write-Host '==> Compiling'
-    $sources = Get-ChildItem (Join-Path $plugin 'src') -Recurse -Filter *.java | ForEach-Object { $_.FullName }
+    # Array, not a single string: @sources splatting needs one argument per file.
+    $sources = @(Get-ChildItem (Join-Path $plugin 'src') -Recurse -Filter *.java | ForEach-Object { $_.FullName })
     & $Javac --release $JavaRelease -encoding UTF-8 -classpath $classpath -d $classes @sources
     if ($LASTEXITCODE -ne 0) { throw "javac failed with exit code $LASTEXITCODE" }
 

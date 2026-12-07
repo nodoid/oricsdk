@@ -34,15 +34,19 @@ RIDER_HOME="/c/Users/me/AppData/Local/JetBrains/Toolbox/apps/rider/..." ./rider/
 ```
 
 This writes `artifacts/Oric.Rider.zip`. Install it with **Settings → Plugins →
-⚙ → Install Plugin from Disk**, or from the command line:
+⚙ → Install Plugin from Disk**, or copy the archive's `OricSDK` folder into the
+IDE configuration directory (`%APPDATA%\JetBrains\Rider<version>\plugins\`).
+
+`rider64.exe installPlugins <path>` does *not* install a local zip: the command
+takes plugin ids, so it answers `unknown plugins: [...]` and does nothing.
+
+`RIDER_HOME` must contain `lib/` and `plugins/textmate-plugin/lib/` — the jars
+the build compiles against. Rider 2026.3 ships no bundled JBR and its classes are
+Java 25, so build with a JDK 25 and set `JAVAC` and `JAR` if it is not on `PATH`:
 
 ```powershell
-& "$env:LOCALAPPDATA\JetBrains\Toolbox\apps\rider\...\bin\rider64.exe" installPlugins .\artifacts\Oric.Rider.zip
+.\rider\build-plugin.ps1 -Javac C:\JDK\bin\javac.exe -Jar C:\JDK\bin\jar.exe
 ```
-
-`RIDER_HOME` must contain `lib/` and `plugins/textmate/lib/` — the two jars the
-build compiles against. Use the JDK 17+ that ships with Rider (`jbr/bin/javac`)
-if no other JDK is on `PATH`.
 
 ## Limitations
 

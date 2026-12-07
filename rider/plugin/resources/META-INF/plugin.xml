@@ -30,6 +30,6 @@
 
   <extensions defaultExtensionNs="com.intellij">
     <textmate.bundleProvider implementation="com.oricsdk.rider.OricTextMateBundleProvider" />
-    <defaultLiveTemplatesProvider implementation="com.oricsdk.rider.OricLiveTemplatesProvider" />
+    <defaultLiveTemplates file="liveTemplates/Oric" />
   </extensions>
 </idea-plugin>
