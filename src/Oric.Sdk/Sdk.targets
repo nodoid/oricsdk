@@ -1,5 +1,11 @@
 <Project>
 
+  <!-- Import the .NET SDK targets first. They provide the design-time targets the
+       Visual Studio project system calls when it loads the project, and they are
+       overridden below by the Oric toolchain targets (Build/Rebuild/Clean).
+       Importing first also means these definitions win over the .NET ones. -->
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+
   <PropertyGroup>
     <!-- Evaluated at the bottom of the project, so AssemblyName set in the project body wins. -->
     <AssemblyName Condition="'$(AssemblyName)' == ''">$(MSBuildProjectName)</AssemblyName>
@@ -9,7 +15,12 @@
     <OricAutoRun Condition="'$(OricAutoRun)' == ''">true</OricAutoRun>
     <OricTapeName Condition="'$(OricTapeName)' == ''">$(AssemblyName)</OricTapeName>
 
-    <TargetPath Condition="'$(TargetPath)' == ''">$(OutDir)$(AssemblyName).tap</TargetPath>
+    <!-- Microsoft.NET.Sdk already sets TargetPath to a .dll, so the tape path is
+         computed separately and then published as TargetPath. It has to be an
+         absolute path: the project system rejects the project otherwise
+         ("Property 'TargetPath' is required to be an absolute path"). -->
+    <OricTargetPath Condition="'$(OricTargetPath)' == ''">$([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(OutDir)$(AssemblyName).tap'))</OricTargetPath>
+    <TargetPath>$(OricTargetPath)</TargetPath>
     <OricMapFile Condition="'$(OricMapFile)' == ''">$(OutDir)$(AssemblyName).map</OricMapFile>
     <OricDiskPath Condition="'$(OricDiskPath)' == ''">$(OutDir)$(AssemblyName).dsk</OricDiskPath>
     <OricDiskLabel Condition="'$(OricDiskLabel)' == ''">$(OricTapeName)</OricDiskLabel>
@@ -34,6 +45,19 @@
   <ItemGroup Condition="'@(OricCSource)' == ''">
     <OricCSource Include="$(MSBuildProjectDirectory)\**\*.c"
                  Exclude="$(MSBuildProjectDirectory)\bin\**;$(MSBuildProjectDirectory)\obj\**" />
+  </ItemGroup>
+
+  <!-- Solution Explorer only shows item types the project system knows about, so
+       expose the sources as None items as well. -->
+  <ItemGroup>
+    <None Include="@(OricSource)" />
+    <None Include="@(OricCSource)" />
+  </ItemGroup>
+
+  <!-- Makes Visual Studio read Properties/launchSettings.json for this project, so
+       the F5 profile there can run the Execute target. -->
+  <ItemGroup>
+    <ProjectCapability Include="LaunchProfiles" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(OricDefines)' != ''">
@@ -79,6 +103,10 @@
           CustomErrorRegularExpression="^.*\(\d+,\d+\): error .*$"
           CustomWarningRegularExpression="^.*\(\d+,\d+\): warning .*$" />
   </Target>
+
+  <!-- An Oric project contains no managed code, so the compiler never runs; this
+       also stops the project system's design-time build from reporting CS2008. -->
+  <Target Name="CoreCompile" />
 
   <Target Name="Build" DependsOnTargets="OricCompile" />
 

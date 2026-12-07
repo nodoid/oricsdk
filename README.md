@@ -112,7 +112,9 @@ Build options:
 | `--init` | `CLS:<name>` | Sedoric INIST commands, run at boot |
 | `--tracks` | `21` | Minimum track count for disk output (21–80) |
 
-`ORIC_EMULATOR` names the emulator used by `oric run`.
+`ORIC_EMULATOR` names the emulator used by `oric run`. The emulator is started
+from its own directory, so it finds the ROMs and menus it loads relative to its
+executable, and it is given the absolute tape path (Oricutron autodetects it).
 
 ## Using the MSBuild project SDK
 
@@ -135,7 +137,9 @@ Build options:
 Other properties: `OricLinkRuntime`, `OricAutoRun`, `OricTapeName`,
 `OricDefines`, `OricIncludePaths`, `OricEmulator`, `OricExtraArguments`.
 
-Targets: `Build`, `Rebuild`, `Clean`, `Execute` (launch the emulator).
+Targets: `Build`, `Rebuild`, `Clean`, `Execute` (launch the emulator). In Visual
+Studio, F5 and Ctrl+F5 run `Execute` through the project's
+`Properties/launchSettings.json` profile.
 
 Diagnostics use the canonical MSBuild form `file(line,col): error ORICxxx: text`,
 so they appear in the Visual Studio Error List.

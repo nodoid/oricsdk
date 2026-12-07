@@ -775,6 +775,18 @@ internal static class Program
             UseShellExecute = false,
         };
 
+        // Emulators such as Oricutron load their ROMs, fonts and menus relative to
+        // their own executable, so start them there rather than in the project
+        // directory. The tape path below is already absolute.
+        if (Path.IsPathRooted(emulator))
+        {
+            var emulatorDirectory = Path.GetDirectoryName(emulator);
+            if (!string.IsNullOrEmpty(emulatorDirectory) && Directory.Exists(emulatorDirectory))
+            {
+                startInfo.WorkingDirectory = emulatorDirectory;
+            }
+        }
+
         // macOS .app bundles are launched by name through 'open'.
         if (emulator == "open")
         {

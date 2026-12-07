@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "Oric emulator": {
+      "commandName": "Executable",
+      "executablePath": "cmd.exe",
+      "commandLineArgs": "/c dotnet build -t:Execute --nologo",
+      "workingDirectory": "."
+    }
+  }
+}

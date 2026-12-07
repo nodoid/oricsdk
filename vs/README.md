@@ -17,6 +17,7 @@ List integration inside Visual Studio.
 | Item template | **Oric C header** (`.h`) |
 | Item template | **Oric include file** (`.inc`) |
 | Code snippets | **Oric C** (`oricmain`, `oricputs`, `orickey`) |
+| Launch profile | `Properties/launchSettings.json` — F5 builds the tape and opens it in the emulator |
 
 ## Build
 
@@ -51,13 +52,29 @@ An end-to-end check with `samples/invaders` on the same installation:
   `MSBuild.exe`, writing `INVADERS.tap` (924 bytes, autorun on).
 - The tape loaded and ran in Oricutron 1.2 for Windows (`CLOAD`, `RUN`),
   showing the game screen with `SCORE 00 ALIENS 40`.
-- Opening `OricApp.csproj` directly fails with *"The project file cannot be
-  opened by the project system, because it is missing some critical imports or
-  the referenced SDK cannot be found."* MSBuild resolves `Oric.Sdk` and builds
-  the project, so this is the Visual Studio project system rejecting a bare
-  custom-SDK project, not a missing package. Opening `main.s` as a file works;
-  build the project from the command line or with MSBuild until the project
-  type is supported. This applies to projects created from both templates.
+- The project loads in Solution Explorer (**1 of 1 project**, no fault banner)
+  and builds from the IDE: Ctrl+Shift+B writes `bin\Debug\INVADERS.tap`, with an
+  empty Error List.
+
+Earlier builds of the SDK could not be loaded by Visual Studio at all: opening
+`OricApp.csproj` reported *"The project file cannot be opened by the project
+system, because it is missing some critical imports or the referenced SDK cannot
+be found."* MSBuild resolved `Oric.Sdk` fine, so the project system was rejecting
+a bare custom SDK that has no standard .NET evaluation. `Oric.Sdk` now derives
+from `Microsoft.NET.Sdk`:
+
+- `Sdk.props` imports `Microsoft.NET.Sdk`'s props and sets a placeholder
+  `TargetFramework` (`netstandard2.1`), which the project system requires. The
+  framework is never compiled or referenced; `netstandard2.1` is chosen because
+  its targeting pack ships with every .NET SDK, so an Oric project restores with
+  no NuGet sources of its own.
+- `Sdk.targets` imports `Microsoft.NET.Sdk`'s targets first, then replaces `Build`,
+  `Rebuild` and `Clean` with the Oric toolchain and turns `CoreCompile` into an
+  empty target. `TargetPath` is published as the absolute path of the `.tap`, and
+  the `.s`/`.c` files are also `None` items so Solution Explorer lists them.
+
+Output paths are unchanged (`bin\<Configuration>\NAME.tap`). Samples of every kind
+(assembly, C, mixed, disk) still build against the changed SDK.
 
 If the project templates do not appear, use the same user-template fallback
 with the 2026 version:
@@ -143,6 +160,11 @@ pkgdef landed in `%LOCALAPPDATA%\Microsoft\VisualStudio\17.0_*\Extensions`:
 - `Sdk="Oric.Sdk/1.0.0"` relies on the NuGet feed being configured. If Visual
   Studio reports the project as unsupported, confirm the feed with
   `dotnet nuget list source` and reload the solution.
-- F5 debugging is not implemented (the output is a tape image, not a .NET
-  process). Use the `Execute` target to launch an emulator:
-  `dotnet build -t:Execute`.
+- F5 and Ctrl+F5 run the tape in an emulator. The project ships a
+  `Properties/launchSettings.json` profile that runs
+  `dotnet build -t:Execute`, and `Oric.Sdk` declares the `LaunchProfiles`
+  capability so Visual Studio offers it in the debug target dropdown. The
+  emulator is a separate process and `ORIC_EMULATOR` selects it; it is started
+  from its own directory (so Oricutron finds its ROMs) with the absolute tape
+  path. There is no source-level debugging: the output is a tape image, not a
+  .NET process.

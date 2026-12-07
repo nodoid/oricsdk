@@ -238,9 +238,11 @@ public class CProjectTests
             }
             """);
 
-        Assert.Contains("\nputs\n", assembly);
-        Assert.Contains("\nputchar\n", assembly);
-        Assert.Contains("\noric_putc\n", assembly);
+        // The generator uses AppendLine, which is CRLF on Windows.
+        var normalized = assembly.ReplaceLineEndings("\n");
+        Assert.Contains("\nputs\n", normalized);
+        Assert.Contains("\nputchar\n", normalized);
+        Assert.Contains("\noric_putc\n", normalized);
         Assert.DoesNotContain("strlen", assembly);
         Assert.DoesNotContain("strcmp", assembly);
     }

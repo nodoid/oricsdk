@@ -1,6 +1,30 @@
 <Project>
 
+  <!-- Derive from Microsoft.NET.Sdk: Visual Studio's C# project system (CPS) only
+       loads a project that has the full .NET evaluation - Microsoft.Common.props at
+       the top, the language targets at the bottom and a resolved TargetFramework.
+       A bare custom SDK is rejected with "The project file cannot be opened by the
+       project system, because it is missing some critical imports...".
+       Sdk.targets replaces the managed build with the Oric toolchain, so neither
+       the framework nor the language targets ever compile anything. -->
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+
   <PropertyGroup>
+    <!-- Only satisfies restore and the project system; the Oric build ignores it.
+         No framework reference is resolved, so an Oric project restores with no
+         NuGet sources and no reference packs installed. -->
+    <TargetFramework Condition="'$(TargetFramework)' == ''">netstandard2.1</TargetFramework>
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+    <OutputType>Library</OutputType>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <IsPackable>false</IsPackable>
+
+    <!-- Keep the tape at bin\Debug\ rather than bin\Debug\netstandard2.1\. -->
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+
     <Configuration Condition="'$(Configuration)' == ''">Debug</Configuration>
     <BaseIntermediateOutputPath Condition="'$(BaseIntermediateOutputPath)' == ''">obj\</BaseIntermediateOutputPath>
     <BaseOutputPath Condition="'$(BaseOutputPath)' == ''">bin\</BaseOutputPath>

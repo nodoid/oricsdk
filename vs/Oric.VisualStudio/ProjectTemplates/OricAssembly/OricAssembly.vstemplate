@@ -20,6 +20,7 @@
     <Project File="OricApp.csproj" ReplaceParameters="true">
       <ProjectItem ReplaceParameters="true" TargetFileName="main.s">main.s</ProjectItem>
       <ProjectItem ReplaceParameters="true" TargetFileName="README.md">README.md</ProjectItem>
+      <ProjectItem ReplaceParameters="true" TargetFileName="Properties\launchSettings.json">Properties\launchSettings.json</ProjectItem>
     </Project>
   </TemplateContent>
 </VSTemplate>
