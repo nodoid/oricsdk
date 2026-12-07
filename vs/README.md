@@ -30,6 +30,29 @@ This produces `artifacts/Oric.VisualStudio.vsix` (Visual Studio 2022) and
 NuGet packages. The VSIX embeds the templates; the packages must be reachable as
 a NuGet source because the generated project declares `Sdk="Oric.Sdk/1.0.0"`.
 
+## Publishing to the Marketplace
+
+The listing metadata lives in `vs-publish.json`; the icon (`icon.png`) and the
+overview page (`overview.md`) are embedded in both VSIX packages as the
+`Icons.Default` and `Content.Details` assets. Publishing itself needs Windows,
+because `VsixPublisher.exe` ships with the Visual Studio SDK:
+
+```powershell
+$env:VS_MARKETPLACE_TOKEN = '<marketplace PAT>'
+.\vs\publish-vsix.ps1            # uploads both payloads
+.\vs\publish-vsix.ps1 -DryRun    # prints the commands without uploading
+```
+
+- Create the publisher at <https://marketplace.visualstudio.com/manage> first.
+  Its ID must equal `publisher` in `vs-publish.json` and `Publisher` in
+  `source.extension.vsixmanifest` (currently `OricSDK.NET`).
+- The first upload creates the entry and the second attaches the 2026 package to
+  it as an extra payload, so the listing stays a single entry for both Visual
+  Studio versions. The script uploads the 2022 package first for that reason.
+- Marketplace keys a payload on publisher, internal name, installation target
+  and version, so raise `Identity Version` in `source.extension.vsixmanifest`
+  before re-publishing a target; an existing version cannot be replaced.
+
 ## Visual Studio 2026
 
 Use `Oric.VisualStudio-2026.vsix`. Its manifest targets

@@ -154,7 +154,9 @@ snippets. A Visual Studio 2026 package is produced as
 [vs/README.md](vs/README.md) for install steps and limitations.
 
 The extension is template-only (no VSPackage), so it builds on any OS; the build
-itself runs through the MSBuild SDK.
+itself runs through the MSBuild SDK. Publishing to the Visual Studio Marketplace
+is a Windows step (`vs/publish-vsix.ps1`, listing metadata in
+`vs/vs-publish.json`); the details are in [vs/README.md](vs/README.md).
 
 ## Disk images
 

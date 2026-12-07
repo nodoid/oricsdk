@@ -8,6 +8,7 @@
 Adds "Oric 6502 Application" and "Oric C Application" project templates that build an auto-running TAP file, plus assembly, C, C header and include item templates and Oric C code snippets. Builds run through the Oric.Sdk MSBuild project SDK, so errors and warnings land in the Error List and output appears in bin\&lt;Configuration&gt;.</Description>
     <Tags>oric;6502;retro;osdk;atmos;assembly;c</Tags>
     <Categories>Programming Languages;Templates</Categories>
+    <Icon>icon.png</Icon>
   </Metadata>
   <Installation>
     <InstallationTarget Id="Microsoft.VisualStudio.Community" Version="[17.0,18.0)">
@@ -26,5 +27,7 @@ Adds "Oric 6502 Application" and "Oric C Application" project templates that bui
     <Asset Type="Microsoft.VisualStudio.ItemTemplate" d:Source="File" Path="ItemTemplates\OricCHeader.zip" d:TargetPath="ItemTemplates\OricCHeader.zip" />
     <Asset Type="Microsoft.VisualStudio.VsPackage" d:Source="File" Path="Snippets\OricC\OricC.pkgdef" d:TargetPath="Snippets\OricC\OricC.pkgdef" />
     <Asset Type="Microsoft.VisualStudio.ItemTemplate" d:Source="File" Path="ItemTemplates\OricIncludeFile.zip" d:TargetPath="ItemTemplates\OricIncludeFile.zip" />
+    <Asset Type="Microsoft.VisualStudio.Services.Icons.Default" d:Source="File" Path="icon.png" />
+    <Asset Type="Microsoft.VisualStudio.Services.Content.Details" d:Source="File" Path="overview.md" />
   </Assets>
 </PackageManifest>

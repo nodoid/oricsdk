@@ -36,6 +36,9 @@ build_vsix() (
     # the C/C++ CodeExpansions path.
     cp "$source/Snippets/OricC/"* "$work/Snippets/OricC/"
 
+    # Marketplace listing assets: the 128x128 icon and the overview page.
+    cp "$source/icon.png" "$source/overview.md" "$work/"
+
     cp "$manifest" "$work/extension.vsixmanifest"
     cp "$source/[Content_Types].xml" "$work/[Content_Types].xml"
 
@@ -61,7 +64,9 @@ build_vsix() (
         "Snippets/OricC/OricC.pkgdef" \
         "Snippets/OricC/oric_main.snippet" \
         "Snippets/OricC/oric_puts.snippet" \
-        "Snippets/OricC/oric_key.snippet"; do
+        "Snippets/OricC/oric_key.snippet" \
+        "icon.png" \
+        "overview.md"; do
         if ! grep -qxF "$entry" <<<"$entries"; then
             echo "VSIX validation failed: missing $entry" >&2
             exit 1
