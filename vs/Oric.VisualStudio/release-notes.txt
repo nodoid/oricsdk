@@ -1,0 +1,30 @@
+Oric SDK for .NET 1.0.0
+=======================
+
+First release.
+
+What you get
+------------
+- Project templates: Oric 6502 Application and Oric C Application. They wire up
+  Oric.Sdk and write an autorun TAP into bin\<Configuration>.
+- Item templates: .s, .c, .h and .inc.
+- Code snippets: oricmain, oricputs, orickey.
+- Launch profile: F5 builds the tape and opens it in Oricutron. Set
+  ORIC_EMULATOR if the emulator is not on PATH.
+- Builds run through the Oric.Sdk MSBuild project SDK, so errors and warnings
+  land in the Error List.
+- One package family for Visual Studio 2022 (17.0 and later) and Visual Studio
+  2026 (18.0 and later).
+
+Requirements
+------------
+- The .NET SDK, for MSBuild.
+- The Oric.Sdk NuGet package. Add a NuGet source that carries it before the
+  first build.
+
+Known limitations
+-----------------
+- No 6502 debugger: step through code in the emulator, not in Visual Studio.
+- On some installations the project templates do not appear under Create a new
+  project. vs\install-user-templates.ps1 copies them into the user template
+  folders as a fallback.

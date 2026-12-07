@@ -51,6 +51,9 @@ $env:VS_MARKETPLACE_TOKEN = '<marketplace PAT>'
   license, Copyright 2026 Paul F. Johnson), declared through the `License`
   element and the `Content.License` asset, so the installer shows it as the
   license terms.
+- `release-notes.txt` ships as the manifest's `ReleaseNotes`, which the Visual
+  Studio installer and Extension Manager show. Keep its top heading in step with
+  `Identity Version` before publishing a new version.
 - The first upload creates the entry and the second attaches the 2026 package to
   it as an extra payload, so the listing stays a single entry for both Visual
   Studio versions. The script uploads the 2022 package first for that reason.

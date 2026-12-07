@@ -7,6 +7,7 @@
 
 Adds "Oric 6502 Application" and "Oric C Application" project templates that build an auto-running TAP file, plus assembly, C, C header and include item templates and Oric C code snippets. Builds run through the Oric.Sdk MSBuild project SDK, so errors and warnings land in the Error List and output appears in bin\&lt;Configuration&gt;.</Description>
     <License>LICENSE.txt</License>
+    <ReleaseNotes>release-notes.txt</ReleaseNotes>
     <Icon>icon.png</Icon>
     <Tags>oric;6502;retro;osdk;atmos;assembly;c</Tags>
     <Categories>Programming Languages;Templates</Categories>
