@@ -1,5 +1,7 @@
 # Oric SDK for .NET
 
+*by Paul F. Johnson*
+
 Write Oric-1 and Oric Atmos software in Visual Studio and get a bootable tape out
 of Ctrl+Shift+B.
 
@@ -54,4 +56,6 @@ the tape runs on a real machine or in an emulator.
 - Source, samples and documentation: <https://github.com/nodoid/oricsdk>
 - Issues: <https://github.com/nodoid/oricsdk/issues>
 
-Licensed under the terms in the repository's `LICENSE` file.
+Released under the **DILLIGAF** license — *Do I Look Like I Give A F\*\*\** —
+Copyright (c) 2026 Paul F. Johnson. The full text ships with the extension as
+`LICENSE.txt` and is in the repository's `LICENSE` file.

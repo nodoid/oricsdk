@@ -6,9 +6,10 @@
     <Description xml:space="preserve">Create Oric-1 and Oric Atmos programs inside Visual Studio with the Oric SDK for .NET.
 
 Adds "Oric 6502 Application" and "Oric C Application" project templates that build an auto-running TAP file, plus assembly, C, C header and include item templates and Oric C code snippets. Builds run through the Oric.Sdk MSBuild project SDK, so errors and warnings land in the Error List and output appears in bin\&lt;Configuration&gt;.</Description>
+    <License>LICENSE.txt</License>
+    <Icon>icon.png</Icon>
     <Tags>oric;6502;retro;osdk;atmos;assembly;c</Tags>
     <Categories>Programming Languages;Templates</Categories>
-    <Icon>icon.png</Icon>
   </Metadata>
   <Installation>
     <InstallationTarget Id="Microsoft.VisualStudio.Community" Version="[17.0,18.0)">
@@ -29,5 +30,6 @@ Adds "Oric 6502 Application" and "Oric C Application" project templates that bui
     <Asset Type="Microsoft.VisualStudio.ItemTemplate" d:Source="File" Path="ItemTemplates\OricIncludeFile.zip" d:TargetPath="ItemTemplates\OricIncludeFile.zip" />
     <Asset Type="Microsoft.VisualStudio.Services.Icons.Default" d:Source="File" Path="icon.png" />
     <Asset Type="Microsoft.VisualStudio.Services.Content.Details" d:Source="File" Path="overview.md" />
+    <Asset Type="Microsoft.VisualStudio.Services.Content.License" d:Source="File" Path="LICENSE.txt" />
   </Assets>
 </PackageManifest>

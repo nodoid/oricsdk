@@ -45,7 +45,12 @@ $env:VS_MARKETPLACE_TOKEN = '<marketplace PAT>'
 
 - Create the publisher at <https://marketplace.visualstudio.com/manage> first.
   Its ID must equal `publisher` in `vs-publish.json` and `Publisher` in
-  `source.extension.vsixmanifest` (currently `OricSDK.NET`).
+  `source.extension.vsixmanifest` (currently `OricSDK.NET`). The author shown on
+  the listing is that publisher's display name, so set it to `Paul F. Johnson`.
+- Both packages embed the repository `LICENSE` as `LICENSE.txt` (the DILLIGAF
+  license, Copyright 2026 Paul F. Johnson), declared through the `License`
+  element and the `Content.License` asset, so the installer shows it as the
+  license terms.
 - The first upload creates the entry and the second attaches the 2026 package to
   it as an extra payload, so the listing stays a single entry for both Visual
   Studio versions. The script uploads the 2022 package first for that reason.
